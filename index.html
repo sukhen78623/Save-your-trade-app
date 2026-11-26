@@ -48,18 +48,41 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
+/* ===== Save Your Trade theme system ===== */
 :root{
-  --bg:#f5f7f5; --surface:#ffffff; --surface2:#f0f4f1; --line:#dfe6e1;
-  --text:#18201a; --muted:#66706a; --faint:#8c968f;
-  --green:#4f8f5a; --green-d:#397348; --green-bg:rgba(79,143,90,.10); --green-line:rgba(79,143,90,.30); --on-green:#ffffff;
-  --red:#c0392f; --red-d:#a52d25; --red-bg:rgba(192,57,47,.08); --red-line:rgba(192,57,47,.28); --on-red:#ffffff;
-  --grey:#8a8f95;
-  --nav-bg:rgba(255,255,255,.94); --scrim:rgba(16,17,19,.45);
-  --hero-stat:rgba(0,0,0,.035); --hero-stat-line:rgba(0,0,0,.07);
-  --shadow:0 1px 2px rgba(16,17,19,.06);
-  --shadow-lg:0 10px 28px rgba(16,17,19,.14);
-  --mark-a:#57ab5e; --mark-b:#367a3f;
-  --heart:#e04376;
+  /* Light mode: clean cool-grey surfaces */
+  --bg:#F3F5F8;
+  --surface:#FFFFFF;
+  --surface2:#E9EDF2;
+  --line:#D7DDE5;
+  --text:#252C36;
+  --muted:#66717F;
+  --faint:#8993A0;
+
+  /* Steel-blue UI accent; trading results keep semantic colours */
+  --green:#71839A;
+  --green-d:#596D85;
+  --green-bg:rgba(113,131,154,.12);
+  --green-line:rgba(113,131,154,.30);
+  --on-green:#FFFFFF;
+  --positive:#238B68;
+  --positive-bg:rgba(35,139,104,.10);
+  --positive-line:rgba(35,139,104,.28);
+  --red:#C45F66;
+  --red-d:#A94D55;
+  --red-bg:rgba(196,95,102,.09);
+  --red-line:rgba(196,95,102,.27);
+  --on-red:#FFFFFF;
+  --grey:#8993A0;
+  --nav-bg:rgba(255,255,255,.94);
+  --scrim:rgba(18,24,32,.48);
+  --hero-stat:rgba(60,75,95,.045);
+  --hero-stat-line:rgba(60,75,95,.10);
+  --shadow:0 1px 2px rgba(25,35,48,.06);
+  --shadow-lg:0 10px 28px rgba(25,35,48,.16);
+  --mark-a:#71839A;
+  --mark-b:#596D85;
+  --heart:#D85D83;
   --font:'Roboto',system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
   --r1:6px; --r2:9px; --r3:12px;
   --side-w:88px;
@@ -67,42 +90,62 @@
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --bg:#111314; --surface:#181a1c; --surface2:#1d2022; --line:#2c3033;
-  --text:#ecedee; --muted:#9a9fa3; --faint:#737a7f;
-  --green:#62a96d; --green-d:#76bd80; --green-bg:rgba(98,169,109,.16); --green-line:rgba(98,169,109,.40); --on-green:#ffffff;
-  --red:#c6453b; --red-d:#d9655a; --red-bg:rgba(198,69,59,.13); --red-line:rgba(198,69,59,.30); --on-red:#f3f4f6;
-  --grey:#767a7d;
-  --nav-bg:rgba(24,26,28,.94); --scrim:rgba(0,0,0,.70);
-  --hero-stat:rgba(255,255,255,.05); --hero-stat-line:rgba(255,255,255,.08);
-  --shadow:0 1px 2px rgba(0,0,0,.22);
-  --shadow-lg:0 10px 28px rgba(0,0,0,.34);
-  --mark-a:#57ab5e; --mark-b:#367a3f;
-  --heart:#e04376;
-  --t-glow:rgba(98,169,109,.16); --t-ring:rgba(98,169,109,.10);
+  --bg:#171A20;
+  --surface:#292E37;
+  --surface2:#303641;
+  --line:#454C57;
+  --text:#F1F3F5;
+  --muted:#A0A6B0;
+  --faint:#737B87;
+  --green:#9AA7B8;
+  --green-d:#B1BDCC;
+  --green-bg:rgba(154,167,184,.13);
+  --green-line:rgba(154,167,184,.30);
+  --on-green:#171A20;
+  --positive:#38A982;
+  --positive-bg:rgba(56,169,130,.14);
+  --positive-line:rgba(56,169,130,.34);
+  --red:#D36B70;
+  --red-d:#E18488;
+  --red-bg:rgba(211,107,112,.13);
+  --red-line:rgba(211,107,112,.32);
+  --on-red:#F1F3F5;
+  --grey:#737B87;
+  --nav-bg:rgba(32,36,44,.96);
+  --scrim:rgba(0,0,0,.72);
+  --hero-stat:rgba(255,255,255,.045);
+  --hero-stat-line:rgba(255,255,255,.075);
+  --shadow:0 1px 2px rgba(0,0,0,.24);
+  --shadow-lg:0 10px 28px rgba(0,0,0,.38);
+  --mark-a:#9AA7B8;
+  --mark-b:#71839A;
+  --t-glow:rgba(154,167,184,.16);
+  --t-ring:rgba(154,167,184,.12);
   color-scheme:dark;
 }}
 :root[data-theme=dark]{
-  --bg:#111314; --surface:#181a1c; --surface2:#1d2022; --line:#2c3033;
-  --text:#ecedee; --muted:#9a9fa3; --faint:#737a7f;
-  --green:#62a96d; --green-d:#76bd80; --green-bg:rgba(98,169,109,.16); --green-line:rgba(98,169,109,.40); --on-green:#ffffff;
-  --red:#c6453b; --red-d:#d9655a; --red-bg:rgba(198,69,59,.13); --red-line:rgba(198,69,59,.30); --on-red:#f3f4f6;
-  --grey:#767a7d;
-  --nav-bg:rgba(24,26,28,.94); --scrim:rgba(0,0,0,.70);
-  --hero-stat:rgba(255,255,255,.05); --hero-stat-line:rgba(255,255,255,.08);
-  --shadow:0 1px 2px rgba(0,0,0,.22);
-  --shadow-lg:0 10px 28px rgba(0,0,0,.34);
-  --mark-a:#57ab5e; --mark-b:#367a3f;
-  --heart:#e04376;
-  --t-glow:rgba(98,169,109,.16); --t-ring:rgba(98,169,109,.10);
+  --bg:#171A20; --surface:#292E37; --surface2:#303641; --line:#454C57;
+  --text:#F1F3F5; --muted:#A0A6B0; --faint:#737B87;
+  --green:#9AA7B8; --green-d:#B1BDCC; --green-bg:rgba(154,167,184,.13); --green-line:rgba(154,167,184,.30); --on-green:#171A20;
+  --positive:#38A982; --positive-bg:rgba(56,169,130,.14); --positive-line:rgba(56,169,130,.34);
+  --red:#D36B70; --red-d:#E18488; --red-bg:rgba(211,107,112,.13); --red-line:rgba(211,107,112,.32); --on-red:#F1F3F5;
+  --grey:#737B87; --nav-bg:rgba(32,36,44,.96); --scrim:rgba(0,0,0,.72);
+  --hero-stat:rgba(255,255,255,.045); --hero-stat-line:rgba(255,255,255,.075);
+  --shadow:0 1px 2px rgba(0,0,0,.24); --shadow-lg:0 10px 28px rgba(0,0,0,.38);
+  --mark-a:#9AA7B8; --mark-b:#71839A;
+  --t-glow:rgba(154,167,184,.16); --t-ring:rgba(154,167,184,.12);
   color-scheme:dark;
 }
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  color-scheme:dark;
+}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:400 13px/1.5 var(--font);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
 .big,.mid,.amt,.stat .v,.kv span:last-child,.px b,.pos,.neg,.zero{font-variant-numeric:tabular-nums}
 #app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative;background:var(--bg)}
 @media (min-width:560px){#app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
-.pos{color:var(--green)}.neg{color:var(--red)}.zero{color:var(--grey)}
+.pos{color:var(--positive)}.neg{color:var(--red)}.zero{color:var(--grey)}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 input,textarea,select{font:inherit;color:inherit}
 svg.ic{flex:none;display:block}
@@ -722,6 +765,51 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 @keyframes tTwinkle{0%,100%{opacity:0;transform:scale(.2)}50%{opacity:1;transform:scale(1)}}
 @keyframes tConf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){#tour *{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+
+/* Semantic trade performance colours */
+.pos,.gbg,.disc .it.good svg,.card.hero.g .pos{color:var(--positive)!important}
+.gbg{background:var(--positive)!important}
+.card.hero.g{background:var(--positive-bg);border-color:var(--positive-line)}
+.disc .it.good{background:var(--positive-bg);border-color:var(--positive-line)}
+/* Bottom navigation: quiet inactive icons, distinct steel-blue active state */
+.bnav{
+  background:var(--nav-bg);
+  border-top:1px solid var(--line);
+  box-shadow:0 -8px 24px rgba(10,16,24,.07);
+  padding-top:8px;
+}
+.bnav button{
+  color:var(--faint);
+  gap:3px;
+  font-size:10px;
+  letter-spacing:.01em;
+  transition:color .18s ease,transform .18s ease;
+}
+.bnav button .ico{
+  width:46px;height:30px;
+  border-radius:10px;
+  color:var(--muted);
+  background:transparent;
+  transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+.bnav button .ico svg{width:21px;height:21px;stroke-width:1.9}
+.bnav button.on{color:var(--green-d);font-weight:700}
+.bnav button.on .ico{
+  color:var(--green-d);
+  background:var(--green-bg);
+  box-shadow:inset 0 0 0 1px var(--green-line);
+  transform:translateY(-1px);
+}
+.bnav button.on .ico svg{stroke-width:2.25}
+.bnav button.on::after{
+  content:"";
+  width:4px;height:4px;border-radius:50%;
+  background:var(--positive);
+  position:absolute;
+  margin-top:33px;
+}
+.bnav button{position:relative}
+@media (prefers-reduced-motion:reduce){.bnav button,.bnav button .ico{transition:none}}
 </style>
 </head>
 <body>
