@@ -378,6 +378,15 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 .calday.today{box-shadow:0 0 0 2px var(--green) inset}
 .calday:disabled{opacity:.4}
 .callegend{display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:11px;color:var(--muted)}
+.calday.ntd{background:rgba(201,146,40,.13);border-color:rgba(201,146,40,.4)}
+.calday.ntd .cd-n,.calday.ntd .cd-v{color:#9a6b14}
+:root[data-theme=dark] .calday.ntd .cd-n,:root[data-theme=dark] .calday.ntd .cd-v{color:#e5b95f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .calday.ntd .cd-n,:root:not([data-theme=light]) .calday.ntd .cd-v{color:#e5b95f}}
+.callegend{flex-wrap:wrap;gap:8px 16px}
+.ntd-chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+.ntd-chip{padding:7px 11px;border-radius:var(--r2);border:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:12px;font-weight:500}
+.ntd-chip.on{background:rgba(201,146,40,.14);border-color:rgba(201,146,40,.4);color:#9a6b14}
+.btn.ntd-btn{background:#b88424;border:1px solid #9a6b14;color:#fff}
 .callegend .lgd{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:5px;vertical-align:-1px}
 @media (min-width:480px){.calday .cd-v{font-size:9px}}
 
@@ -722,76 +731,6 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 @keyframes tTwinkle{0%,100%{opacity:0;transform:scale(.2)}50%{opacity:1;transform:scale(1)}}
 @keyframes tConf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){#tour *{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
-
-/* ---------- No Trade Day (matching original eye-soothing palette) ---------- */
-:root{
-  --ntd:#b88424; --ntd-d:#9a6b14; --ntd-bg:rgba(201,146,40,.11); --ntd-line:rgba(201,146,40,.38);
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --ntd:#d9a441; --ntd-d:#e5b95f; --ntd-bg:rgba(217,164,65,.14); --ntd-line:rgba(217,164,65,.38);
-}}
-:root[data-theme=dark]{
-  --ntd:#d9a441; --ntd-d:#e5b95f; --ntd-bg:rgba(217,164,65,.14); --ntd-line:rgba(217,164,65,.38);
-}
-.cal-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ntd-quick{
-  display:inline-flex;align-items:center;gap:5px;
-  padding:4px 10px;border-radius:var(--r2);
-  font-size:11px;font-weight:500;
-  background:var(--ntd-bg);color:var(--ntd-d);
-  border:1px solid var(--ntd-line);
-  white-space:nowrap;
-}
-.calday:not(:disabled){cursor:pointer}
-.calday.ntd{background:var(--ntd-bg);border-color:var(--ntd-line)}
-.calday.ntd .cd-n{color:var(--ntd-d);font-weight:600}
-.calday.ntd .cd-v{color:var(--ntd-d);font-weight:500}
-.callegend{flex-wrap:wrap;gap:10px 16px}
-.cal-hint{text-align:center;color:var(--faint);font-size:11px;margin-top:8px}
-.card.hero.ntd-hero{border-color:var(--ntd-line);background:var(--ntd-bg)}
-.ntd-badge{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:3px 10px;border-radius:var(--r1);
-  background:var(--surface);color:var(--ntd-d);
-  border:1px solid var(--ntd-line);
-  font-size:11px;font-weight:600;
-}
-.ntd-reason-title{font-size:18px;font-weight:500;margin:10px 0 4px;color:var(--text)}
-.ntd-note-box{
-  margin-top:10px;padding:10px 12px;border-radius:var(--r2);
-  background:var(--surface);border:1px solid var(--line);
-  font-size:13px;color:var(--text);line-height:1.5;
-}
-.ntd-chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 12px}
-.ntd-chip{
-  padding:7px 11px;border-radius:var(--r2);
-  border:1px solid var(--line);background:var(--bg);
-  color:var(--muted);font-size:12px;font-weight:500;
-}
-.ntd-chip.on{background:var(--ntd-bg);border-color:var(--ntd-line);color:var(--ntd-d)}
-.btn.ntd-btn{
-  background:linear-gradient(135deg,#c99228 0%,#ad7a1c 100%);
-  border:1px solid #9a6b14;color:#fff;
-}
-.day-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.trades-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.trades-bar .btn{margin-top:0!important}
-
-/* Subtle tap micro-interaction (keeps original colors 100% intact) */
-.btn,.seg button,.bnav button,.snav button,.li,.calday:not(:disabled),.calnb,.sync,.addb,.editb,.rangebtn,.ntd-chip,.ntd-quick{
-  position:relative;overflow:hidden;
-  transition:transform .13s cubic-bezier(.22,1,.36,1),background-color .15s ease,border-color .15s ease;
-}
-.btn:active,.seg button:active,.bnav button:active,.snav button:active,.li:active,.calday:not(:disabled):active,.calnb:active,.sync:active,.addb:active,.editb:active,.rangebtn:active,.ntd-chip:active,.ntd-quick:active{
-  transform:scale(.97);
-}
-.syt-rip{
-  position:absolute;border-radius:50%;transform:scale(0);
-  background:currentColor;opacity:.14;pointer-events:none;
-  animation:sytRip .44s cubic-bezier(.22,1,.36,1) forwards;
-}
-@keyframes sytRip{to{transform:scale(2.6);opacity:0}}
-
 </style>
 </head>
 <body>
@@ -2279,7 +2218,7 @@ function tradesPage(){
   ${S.connected
     ?`<div class="tsync"><button class="sync active" data-act="sheet">${S.broker?bIcon(S.broker,22):'<span class="dot"></span>'}${esc(S.broker||'Broker')} Connected</button><button class="btn small" data-act="fetch-trades">${I('refresh',18)}Sync / Fetch Trades</button></div>`
     :`<div class="tsync"><button class="btn small" data-act="sheet">${I('refresh',18)}Connect with Broker</button></div>`}
-  <div class="card">${filterUI('trades')}<div class="k" style="margin-top:-6px">${list.length} trade${list.length===1?'':'s'} • 10 per page</div><div class="trades-bar"><button class="btn ghost small" data-act="csv">${I('file',18)}Export CSV</button><button class="btn ghost small" data-act="ntd-open" style="border-color:var(--ntd-line);color:var(--ntd-d)">${I('shield',16)}Log No Trade Day</button></div></div>
+  <div class="card">${filterUI('trades')}<div class="k" style="margin-top:-6px">${list.length} trade${list.length===1?'':'s'} • 10 per page</div><button class="btn ghost small" style="margin-top:12px" data-act="csv">${I('file',18)}Export CSV</button></div>
   ${rows.length?`<div class="card pagecard">${rows.map(t=>tradeRow(t)).join('')}</div>
   ${pages>1?`<div class="pager"><button class="btn ghost small" data-act="pg" data-d="-1" ${S.tpage<=1?'disabled':''}>Previous</button><span class="k">Page ${S.tpage} of ${pages}</span><button class="btn ghost small" data-act="pg" data-d="1" ${S.tpage>=pages?'disabled':''}>Next</button></div>`:''}`
   :`<div class="card"><div class="empty">${emptyMsg()}</div></div>`}`;
@@ -2402,14 +2341,11 @@ function calendarCard(){
   const [y,m]=ym.split('-').map(Number);
   const startDow=new Date(y,m-1,1).getDay();
   const dayCount=new Date(y,m,0).getDate();
-  const map=calPnlByDate();
-  const ntd=ntdGet();
-  const td=today();
-  let maxAbs=0,ntdCount=0;
+  const map=calPnlByDate(),ntd=ntdGet(),td=today();
+  let maxAbs=0;
   for(let d=1;d<=dayCount;d++){
     const ds=ym+'-'+String(d).padStart(2,'0');
     if(map[ds]!==undefined)maxAbs=Math.max(maxAbs,Math.abs(map[ds]));
-    else if(ntd[ds])ntdCount++;
   }
   const monthLabel=new Date(y,m-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
   const cells=[];
@@ -2419,7 +2355,7 @@ function calendarCard(){
     const v=map[ds];
     const has=v!==undefined;
     const isNtd=!has&&!!ntd[ds];
-    const canTap=ds<=td;
+    const canTap=has||ds<=td;
     let cls='calday',style='';
     if(has&&v!==0){
       const pct=maxAbs?Math.round(28+72*Math.abs(v)/maxAbs):60;
@@ -2429,128 +2365,60 @@ function calendarCard(){
       if(pct>52)cls+=' light';
     }else if(has){
       cls+=' zero';
-    }else if(isNtd){
-      cls+=' ntd';
-    }
+    }else if(isNtd)cls+=' ntd';
     if(ds===td)cls+=' today';
-    const title=has?`${fmtD(ds)}: ${money(v)}`:isNtd?`${fmtD(ds)}: No Trade Day (${ntd[ds].reason||'Disciplined skip'})`:fmtD(ds);
-    const sub=has?`<span class="cd-v">${moneyShort(v)}</span>`:isNtd?`<span class="cd-v">No trade</span>`:'';
+    const title=has?`${fmtD(ds)}: ${money(v)}`:isNtd?`${fmtD(ds)}: No Trade Day`:fmtD(ds);
     cells.push(`<button class="${cls}"${style} data-act="${canTap?'cal-day':''}" data-date="${ds}" title="${esc(title)}" aria-label="${esc(title)}" ${canTap?'':'disabled'}>
-      <span class="cd-n">${d}</span>${sub}
+      <span class="cd-n">${d}</span>${has?`<span class="cd-v">${moneyShort(v)}</span>`:isNtd?'<span class="cd-v">No trade</span>':''}
     </button>`);
   }
   return `<div class="card d-cal">
     <div class="card-h"><h2>${I('calendar2',22)}Calendar</h2>
-      <div class="cal-tools">
-        <button class="ntd-quick" data-act="ntd-open" data-date="${td}">${I('shield',14)}+ No Trade</button>
-        <div class="calnav"><button class="calnb" data-act="cal-prev" aria-label="Previous month">${I('back',16)}</button><span class="calm">${monthLabel}</span><button class="calnb" data-act="cal-next" aria-label="Next month">${I('chev',16)}</button></div>
-      </div>
+      <div class="calnav"><button class="calnb" data-act="cal-prev" aria-label="Previous month">${I('back',16)}</button><span class="calm">${monthLabel}</span><button class="calnb" data-act="cal-next" aria-label="Next month">${I('chev',16)}</button></div>
     </div>
     <div class="calgrid calhead">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>`<div class="calh">${d}</div>`).join('')}</div>
     <div class="calgrid">${cells.join('')}</div>
-    <div class="callegend">
-      <span><i class="lgd" style="background:var(--green)"></i>Profitable day</span>
-      <span><i class="lgd" style="background:var(--red)"></i>Loss day</span>
-      <span><i class="lgd" style="background:var(--ntd)"></i>No Trade Day${ntdCount?` (${ntdCount})`:''}</span>
-    </div>
-    <div class="cal-hint">Tap any day to view activity or mark as a No Trade Day</div>
+    <div class="callegend"><span><i class="lgd" style="background:var(--green)"></i>Profitable day</span><span><i class="lgd" style="background:var(--red)"></i>Loss day</span><span><i class="lgd" style="background:#c99228"></i>No trade day</span></div>
   </div>`;
 }
 function dayPage(){
   const ds=S.calDay||today();
   const list=sorted(S.trades.filter(t=>t.date===ds));
-  const ntd=ntdGet()[ds]||null;
-  if(list.length){
-    const st=stats(list);
-    return `<div class="screen"><div class="grow">${bar(fmtD(ds))}
-      <div class="card hero ${st.total>0?'g':st.total<0?'r':''}">
-        <div class="k">Total P&amp;L</div>
-        <div class="big ${cls(st.total)}">${money(st.total)}</div>
-        <div class="stats">
-          <div class="stat"><div class="k">Win trades</div><div class="v ${st.w?'pos':'zero'}">${st.w}</div></div>
-          <div class="stat"><div class="k">Loss trades</div><div class="v ${st.l?'neg':'zero'}">${st.l}</div></div>
-        </div>
-      </div>
-      <div class="card"><div class="card-h"><h2>${I('trades',22)}Activity</h2></div>
-      ${list.map(t=>tradeRow(t,true)).join('')}</div>
-    </div>${foot()}</div>`;
-  }
-  if(ntd){
-    return `<div class="screen"><div class="grow">${bar(fmtD(ds))}
-      <div class="card hero ntd-hero">
-        <span class="ntd-badge">${I('shield',14)}No Trade Day</span>
-        <div class="ntd-reason-title">${esc(ntd.reason||'Disciplined No Trade Day')}</div>
-        <div class="k">Sitting out when there is no clean setup protects your capital and discipline.</div>
-        ${ntd.note?`<div class="ntd-note-box">${esc(ntd.note)}</div>`:''}
-        <div class="day-acts">
-          <button class="btn ghost" data-act="ntd-open" data-date="${ds}">${I('pencil',16)} Edit</button>
-          <button class="btn danger" data-act="ntd-del" data-date="${ds}">${I('trash',16)} Remove</button>
-        </div>
-      </div>
-      <div class="card" style="text-align:center">
-        <div class="k" style="margin-bottom:12px">Took a trade on this day later?</div>
-        <button class="btn ghost small" data-act="add-trade-date" data-date="${ds}">${I('plus',16)} Add manual trade</button>
-      </div>
-    </div>${foot()}</div>`;
-  }
+  const st=stats(list);
+  const ntd=ntdGet()[ds];
+  if(!list.length)return `<div class="screen"><div class="grow">${bar(fmtD(ds))}
+    <div class="card hero"${ntd?' style="border-color:rgba(201,146,40,.4);background:rgba(201,146,40,.11)"':''}>
+      <div class="k">${ntd?'No Trade Day':'No trades logged'}</div>
+      ${ntd?`<div style="font-size:18px;font-weight:500;margin:8px 0 4px">${esc(ntd.reason)}</div>${ntd.note?`<div class="k">${esc(ntd.note)}</div>`:''}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"><button class="btn ghost" data-act="ntd-open" data-date="${ds}">${I('pencil',16)}Edit</button><button class="btn danger" data-act="ntd-del" data-date="${ds}">${I('trash',16)}Remove</button></div>`
+      :`<div class="k" style="margin:6px 0 14px">Skipped trading on this day? Mark it on your calendar.</div><button class="btn ntd-btn" data-act="ntd-open" data-date="${ds}">${I('shield',18)}Mark as No Trade Day</button>`}
+    </div>
+  </div>${foot()}</div>`;
   return `<div class="screen"><div class="grow">${bar(fmtD(ds))}
-    <div class="card" style="text-align:center;padding:26px 18px">
-      <div style="color:var(--ntd);display:inline-grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--ntd-bg);margin-bottom:12px">${I('shield',24)}</div>
-      <h2 style="font-size:17px;font-weight:500;margin-bottom:6px">No trades logged</h2>
-      <p class="k" style="max-width:300px;margin:0 auto 18px">Stayed disciplined and skipped trading on ${fmtD(ds)}? Mark it as a No Trade Day on your calendar.</p>
-      <div style="display:flex;flex-direction:column;gap:10px;max-width:280px;margin:0 auto">
-        <button class="btn ntd-btn" data-act="ntd-open" data-date="${ds}">${I('shield',18)} Mark as No Trade Day</button>
-        <button class="btn ghost" data-act="add-trade-date" data-date="${ds}">${I('plus',18)} Add manual trade</button>
+    <div class="card hero ${st.total>0?'g':st.total<0?'r':''}">
+      <div class="k">Total P&amp;L</div>
+      <div class="big ${cls(st.total)}">${money(st.total)}</div>
+      <div class="stats">
+        <div class="stat"><div class="k">Win trades</div><div class="v ${st.w?'pos':'zero'}">${st.w}</div></div>
+        <div class="stat"><div class="k">Loss trades</div><div class="v ${st.l?'neg':'zero'}">${st.l}</div></div>
       </div>
     </div>
+    <div class="card"><div class="card-h"><h2>${I('trades',22)}Activity</h2></div>
+    ${list.length?list.map(t=>tradeRow(t,false)).join(''):`<div class="empty">${emptyMsg()}</div>`}</div>
   </div>${foot()}</div>`;
 }
 function ntdModalView(fresh){
-  const d=S.ntdDraft||{date:today(),reason:NTD_REASONS[0],note:''};
-  const existing=!!ntdGet()[d.date];
+  const d=S.ntdDraft;
+  const ex=!!ntdGet()[d.date];
   return `<div class="ov center ${fresh?'fresh':''}" data-act="close-ov"><div class="sheet bm">
-    <div class="bm-h"><div class="hd" style="margin:0">${I('shield',22)}${existing?'Edit No Trade Day':'Mark No Trade Day'}</div><button class="xbtn" data-act="close-ov-btn" aria-label="Close">${I('x',20)}</button></div>
-    <div class="note" style="margin-bottom:12px">Log disciplined skip days so they appear on your calendar.</div>
-    <div class="lbl">Date</div>
-    <label class="field">${I('calendar',18)}<input type="date" data-ntd="date" value="${esc(d.date||today())}" max="${today()}"></label>
-    <div class="lbl" style="margin-top:10px">Reason</div>
+    <div class="bm-h"><div class="hd" style="margin:0">${I('shield',22)}No Trade Day</div><button class="xbtn" data-act="close-ov-btn" aria-label="Close">${I('x',20)}</button></div>
+    <div class="note" style="margin-bottom:12px">${fmtD(d.date)}</div>
+    <div class="lbl">Reason</div>
     <div class="ntd-chips">${NTD_REASONS.map(r=>`<button type="button" class="ntd-chip ${d.reason===r?'on':''}" data-act="ntd-reason" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div>
     <div class="lbl">Note (optional)</div>
-    <textarea class="ta" data-ntd="note" placeholder="e.g. Price never reclaimed PDH, skipped expiry...">${esc(d.note||'')}</textarea>
-    <div style="display:flex;gap:10px;margin-top:14px">
-      ${existing?`<button class="btn danger" style="flex:0 0 auto;width:auto" data-act="ntd-del" data-date="${esc(d.date)}">Remove</button>`:''}
-      <button class="btn ntd-btn" style="flex:1" data-act="ntd-save">${existing?'Update No Trade Day':'Save No Trade Day'}</button>
-    </div>
+    <textarea class="ta" data-ntd="note" placeholder="e.g. Price never reclaimed PDH...">${esc(d.note||'')}</textarea>
+    <button class="btn ntd-btn" style="margin-top:14px" data-act="ntd-save">${ex?'Update':'Save'}</button>
   </div></div>`;
-}
-function ntdOpen(dateStr){
-  const ds=dateStr||today();
-  if(S.trades.some(t=>t.date===ds)){toast('This day already has trades logged');return}
-  const ex=ntdGet()[ds];
-  S.ntdDraft=ex?{date:ds,reason:ex.reason||NTD_REASONS[0],note:ex.note||''}:{date:ds,reason:NTD_REASONS[0],note:''};
-  S.ntdModal=true;ovFresh=true;render();
-}
-function ntdSaveModal(){
-  const d=S.ntdDraft||{};
-  const ds=d.date||today();
-  if(ds>today())return toast('Cannot mark a future date');
-  if(S.trades.some(t=>t.date===ds))return toast('This day already has trades logged');
-  const map={...ntdGet()};
-  map[ds]={reason:(d.reason||NTD_REASONS[0]).trim(),note:(d.note||'').trim(),at:Date.now()};
-  ntdSave(map);
-  S.ntdModal=false;
-  render();
-  toast('Marked as No Trade Day');
-}
-function ntdDelete(dateStr){
-  const ds=dateStr||(S.ntdDraft&&S.ntdDraft.date)||S.calDay;
-  if(!ds)return;
-  const map={...ntdGet()};
-  delete map[ds];
-  ntdSave(map);
-  S.ntdModal=false;
-  render();
-  toast('No Trade Day removed');
 }
 function setupGroups(key){
   const g={};
@@ -2963,10 +2831,9 @@ function stLoad(k,def){
   v=v||def;S._st[k]={u:S.user.id,v};return v;
 }
 function stSave(k,v){S._st=S._st||{};S._st[k]={u:S.user.id,v};try{safeStorage.setItem('sy-'+k+'-'+S.user.id,JSON.stringify(v))}catch(e){}}
-const rlGet=()=>stLoad('rl',{}),glGet=()=>stLoad('gl',{active:null,hist:[]});
-const NTD_REASONS=['No valid setup','Expiry day skipped','Runaway trend day','High volatility','Market holiday','Personal / Rest day'];
+const NTD_REASONS=['No valid setup','Expiry day skipped','Trend day','High volatility','Market holiday','Rest day'];
 const ntdGet=()=>stLoad('ntd',{});
-const ntdSave=m=>stSave('ntd',m);
+const rlGet=()=>stLoad('rl',{}),glGet=()=>stLoad('gl',{active:null,hist:[]});
 
 /* One pass over all trades: which trades broke the user's own limits (br) and which look like revenge trades (rv). Cached, so rows stay fast. */
 function flagMap(){
@@ -3725,9 +3592,9 @@ function render(top=false){
   if(S.shotView)html+=shotView(fresh);
   if(S.logoutModal)html+=logoutView(fresh);
   if(S.delModal)html+=deleteView(fresh);
+  if(S.ntdModal)html+=ntdModalView(fresh);
   if(S.changeModal)html+=changeBrokerView(fresh);
   if(S.goalConfirm)html+=goalConfirmView(fresh);
-  if(S.ntdModal)html+=ntdModalView(fresh);
   if(S.tour!=null&&S.user)html+=tourView();
   try{document.body.style.overflow=(S.tour!=null&&S.user)?'hidden':''}catch(e){}
   app.classList.toggle('enter',top);
@@ -4393,6 +4260,10 @@ function act(a,el){
     case 'mis-sum-retry':{if(S.misSum)delete S.misSum[el.dataset.k];return render()}
     case 'yn':S.draft[el.dataset.k]=el.dataset.v;return render();
     case 'save-trade':return saveTrade();
+    case 'ntd-open':{const ds=el.dataset.date,ex=ntdGet()[ds];S.ntdDraft={date:ds,reason:ex?ex.reason:NTD_REASONS[0],note:ex?ex.note:''};S.ntdModal=true;ovFresh=true;return render()}
+    case 'ntd-reason':S.ntdDraft.reason=el.dataset.v;return render();
+    case 'ntd-save':{const d=S.ntdDraft,m={...ntdGet()};m[d.date]={reason:d.reason,note:(d.note||'').trim()};stSave('ntd',m);S.ntdModal=false;render();return toast('Marked as No Trade Day')}
+    case 'ntd-del':{const m={...ntdGet()};delete m[el.dataset.date];stSave('ntd',m);S.ntdModal=false;render();return toast('No Trade Day removed')}
     case 'del-trade':S.delModal=true;ovFresh=true;return render();
     case 'confirm-del-trade':return deleteManualTrade();
     case 'back':
@@ -4419,11 +4290,6 @@ function act(a,el){
     case 'cal-prev':return calShift(-1);
     case 'cal-next':return calShift(1);
     case 'cal-day':return go(()=>{S.calDay=el.dataset.date;S.sub='day'});
-    case 'add-trade-date':return go(()=>{S.mform={broker:S.broker||'',scripName:'',side:'buy',entry:'',exit:'',qty:'',date:el.dataset.date||today(),time:''};S.error='';S.sub='addtrade'});
-    case 'ntd-open':return ntdOpen(el.dataset.date);
-    case 'ntd-reason':S.ntdDraft=S.ntdDraft||{date:today(),note:''};S.ntdDraft.reason=el.dataset.v;return render();
-    case 'ntd-save':return ntdSaveModal();
-    case 'ntd-del':return ntdDelete(el.dataset.date);
     case 'sub-rules':return go(()=>{S.rlDraft={...rlGet()};S.sub='rules'});
     case 'rules-save':return rlSaveForm();
     case 'sub-goal':return go(()=>{if(!S.gdraft)S.gdraft={dur:'week',end:'',target:''};S.gedit=null;S.sub='goal'});
@@ -4452,10 +4318,10 @@ function onField(e){
   if(t.dataset.p)S.pw[t.dataset.p]=t.value;
   if(t.dataset.e)S.em[t.dataset.e]=t.value;
   if(t.dataset.fb)S.fb[t.dataset.fb]=t.value;
+  if(t.dataset.ntd&&S.ntdDraft)S.ntdDraft[t.dataset.ntd]=t.value;
   if(t.dataset.rl){S.rlDraft=S.rlDraft||{};S.rlDraft[t.dataset.rl]=t.value}
   if(t.dataset.gd){S.gdraft=S.gdraft||{dur:'week'};S.gdraft[t.dataset.gd]=t.value}
   if(t.dataset.ge){S.gedit=S.gedit||{};S.gedit[t.dataset.ge]=t.value}
-  if(t.dataset.ntd){S.ntdDraft=S.ntdDraft||{date:today(),reason:NTD_REASONS[0],note:''};S.ntdDraft[t.dataset.ntd]=t.value}
 }
 document.addEventListener('input',onField);
 function canvasToBlob(c,type,q){return new Promise(res=>c.toBlob(res,type,q));}
@@ -4508,22 +4374,6 @@ document.addEventListener('change',e=>{
 try{const h=(window.location.hash||'').slice(1).toLowerCase();if(h==='terms'||h==='privacy'){S.sub=h;S.subFrom='auth'}}catch(e){}
 setInterval(()=>{const c=document.getElementById('clock');if(c)c.textContent=timeStr()},20000);
 setInterval(mktTick,1000);
-(function(){
-  var reduce=false;try{reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
-  document.addEventListener('pointerdown',function(e){
-    var el=e.target&&e.target.closest&&e.target.closest('.btn,.calday:not(:disabled),.bnav button,.snav button,.li,.seg button,.ntd-chip,.ntd-quick,.sync,.addb,.editb,.rangebtn');
-    if(!el)return;
-    try{if(navigator.vibrate)navigator.vibrate(6)}catch(x){}
-    if(reduce)return;
-    var r=el.getBoundingClientRect(),sz=Math.max(r.width,r.height);
-    var sp=document.createElement('span');sp.className='syt-rip';
-    sp.style.width=sp.style.height=sz+'px';
-    sp.style.left=(e.clientX-r.left-sz/2)+'px';
-    sp.style.top=(e.clientY-r.top-sz/2)+'px';
-    el.appendChild(sp);
-    setTimeout(function(){sp.remove()},460);
-  },{passive:true});
-})();
 initSession();
 </script>
 <!-- ===== DIWALI DECORATION (auto-shows only 6 to 10 Nov 2026; add ?diwali=1 to the address to preview anytime) ===== -->
