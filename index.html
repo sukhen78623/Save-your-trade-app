@@ -2218,7 +2218,7 @@ function tradesPage(){
   ${S.connected
     ?`<div class="tsync"><button class="sync active" data-act="sheet">${S.broker?bIcon(S.broker,22):'<span class="dot"></span>'}${esc(S.broker||'Broker')} Connected</button><button class="btn small" data-act="fetch-trades">${I('refresh',18)}Sync / Fetch Trades</button></div>`
     :`<div class="tsync"><button class="btn small" data-act="sheet">${I('refresh',18)}Connect with Broker</button></div>`}
-  <div class="card">${filterUI('trades')}<div class="k" style="margin-top:-6px">${list.length} trade${list.length===1?'':'s'} • 10 per page</div><button class="btn ghost small" style="margin-top:12px" data-act="csv">${I('file',18)}Export CSV</button></div>
+  <div class="card">${filterUI('trades')}<div class="k" style="margin-top:-6px">${list.length} trade${list.length===1?'':'s'} • 10 per page</div><button class="btn ghost small" style="margin-top:12px" data-act="csv">${I('file',18)}Export CSV</button> <button class="btn small ntd-btn" style="margin-top:12px" data-act="ntdp-open">${I('shield',18)}No Trade Day</button></div>
   ${rows.length?`<div class="card pagecard">${rows.map(t=>tradeRow(t)).join('')}</div>
   ${pages>1?`<div class="pager"><button class="btn ghost small" data-act="pg" data-d="-1" ${S.tpage<=1?'disabled':''}>Previous</button><span class="k">Page ${S.tpage} of ${pages}</span><button class="btn ghost small" data-act="pg" data-d="1" ${S.tpage>=pages?'disabled':''}>Next</button></div>`:''}`
   :`<div class="card"><div class="empty">${emptyMsg()}</div></div>`}`;
@@ -2406,6 +2406,27 @@ function dayPage(){
     <div class="card"><div class="card-h"><h2>${I('trades',22)}Activity</h2></div>
     ${list.length?list.map(t=>tradeRow(t,false)).join(''):`<div class="empty">${emptyMsg()}</div>`}</div>
   </div>${foot()}</div>`;
+}
+function ntdPickView(fresh){
+  const ym=S.ntdPickMonth||today().slice(0,7),[y,m]=ym.split('-').map(Number);
+  const startDow=new Date(y,m-1,1).getDay(),dayCount=new Date(y,m,0).getDate();
+  const ntd=ntdGet(),td=today(),traded=calPnlByDate();
+  const label=new Date(y,m-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+  const cells=[];
+  for(let i=0;i<startDow;i++)cells.push('<div class="calday empty"></div>');
+  for(let d=1;d<=dayCount;d++){
+    const ds=ym+'-'+String(d).padStart(2,'0');
+    const has=traded[ds]!==undefined,on=!!ntd[ds],off=has||ds>td;
+    cells.push(`<button class="calday${on?' ntd':''}${ds===td?' today':''}" ${off?'disabled style="opacity:.4"':'data-act="ntdp-day"'} data-date="${ds}" aria-label="${esc(fmtD(ds))}${on?': No Trade Day':''}"><span class="cd-n">${d}</span>${on?'<span class="cd-v">No trade</span>':''}</button>`);
+  }
+  return `<div class="ov center ${fresh?'fresh':''}" data-act="close-ov"><div class="sheet bm" data-act="stop">
+    <div class="bm-h"><div class="hd" style="margin:0">${I('shield',22)}No Trade Day</div><button class="xbtn" data-act="close-ov-btn" aria-label="Close">${I('x',20)}</button></div>
+    <div class="note" style="margin-bottom:12px">Tap a date to mark it as No Trade Day. Tap again to remove.</div>
+    <div class="calnav" style="justify-content:space-between;margin-bottom:10px"><button class="calnb" data-act="ntdp-prev" aria-label="Previous month">${I('back',16)}</button><span class="calm">${label}</span><button class="calnb" data-act="ntdp-next" aria-label="Next month">${I('chev',16)}</button></div>
+    <div class="calgrid calhead">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<div class="calh">${x}</div>`).join('')}</div>
+    <div class="calgrid">${cells.join('')}</div>
+    <button class="btn ghost" style="margin-top:14px" data-act="close-ov-btn">Done</button>
+  </div></div>`;
 }
 function ntdModalView(fresh){
   const d=S.ntdDraft;
@@ -3593,6 +3614,7 @@ function render(top=false){
   if(S.logoutModal)html+=logoutView(fresh);
   if(S.delModal)html+=deleteView(fresh);
   if(S.ntdModal)html+=ntdModalView(fresh);
+  if(S.ntdPick)html+=ntdPickView(fresh);
   if(S.changeModal)html+=changeBrokerView(fresh);
   if(S.goalConfirm)html+=goalConfirmView(fresh);
   if(S.tour!=null&&S.user)html+=tourView();
@@ -4238,7 +4260,7 @@ function act(a,el){
     case 'fetch-trades':return fetchTrades();
     case 'view-shot':S.shotView=el.dataset.url;ovFresh=true;return render();
     case 'stop':return;
-    case 'close-ov':case 'close-ov-btn':if(S.conn)return;if(S.changeModal){S.changeModal=false;return render()}S.sheet=false;S.goalConfirm=false;S.logoutModal=false;S.delModal=false;S.shotView=null;S.ntdModal=false;return render();
+    case 'close-ov':case 'close-ov-btn':if(S.conn)return;if(S.changeModal){S.changeModal=false;return render()}S.sheet=false;S.goalConfirm=false;S.logoutModal=false;S.delModal=false;S.shotView=null;S.ntdModal=false;S.ntdPick=false;return render();
     case 'broker':{
       const b=el.dataset.b;
       if(!LIVE_BROKERS.includes(b))return toast(b+' will be connected later');
@@ -4260,6 +4282,10 @@ function act(a,el){
     case 'mis-sum-retry':{if(S.misSum)delete S.misSum[el.dataset.k];return render()}
     case 'yn':S.draft[el.dataset.k]=el.dataset.v;return render();
     case 'save-trade':return saveTrade();
+    case 'ntdp-open':S.ntdPickMonth=today().slice(0,7);S.ntdPick=true;ovFresh=true;return render();
+    case 'ntdp-prev':S.ntdPickMonth=shiftMonth(S.ntdPickMonth,-1);return render();
+    case 'ntdp-next':S.ntdPickMonth=shiftMonth(S.ntdPickMonth,1);return render();
+    case 'ntdp-day':{const ds=el.dataset.date,m={...ntdGet()};if(m[ds]){delete m[ds];stSave('ntd',m);render();return toast('No Trade Day removed')}m[ds]={reason:'No Trade Day',note:''};stSave('ntd',m);render();return toast('Marked as No Trade Day')}
     case 'ntd-open':{const ds=el.dataset.date,ex=ntdGet()[ds];S.ntdDraft={date:ds,reason:ex?ex.reason:NTD_REASONS[0],note:ex?ex.note:''};S.ntdModal=true;ovFresh=true;return render()}
     case 'ntd-reason':S.ntdDraft.reason=el.dataset.v;return render();
     case 'ntd-save':{const d=S.ntdDraft,m={...ntdGet()};m[d.date]={reason:d.reason,note:(d.note||'').trim()};stSave('ntd',m);S.ntdModal=false;render();return toast('Marked as No Trade Day')}
