@@ -1137,7 +1137,8 @@ async function loadAll(session){
   const pProfile=sb.from('profiles').select('*').eq('id',u.id).maybeSingle().then(r=>r.data,()=>null);
   const pPlan=sb.from('user_profiles').select('plan,trial_ends_at,subscription_ends_at').eq('id',u.id).maybeSingle().then(r=>r.data,()=>null);
   const pBroker=refreshBroker();
-  const [p,pr]=await Promise.all([pProfile,pPlan,pBroker]);
+  const pCloud=cloudFetch(u.id);
+  const [p,pr,,cloudRows]=await Promise.all([pProfile,pPlan,pBroker,pCloud]);
   const m=u.user_metadata||{};
   S.profHasGender=!!(p&&Object.prototype.hasOwnProperty.call(p,'gender'));
   let plan='free';
@@ -1149,6 +1150,8 @@ async function loadAll(session){
   S.subStatus=st.status;S.subDaysLeft=st.daysLeft;
   S.user={id:u.id,first:(p&&p.first_name)||m.first_name||'',last:(p&&p.last_name)||m.last_name||'',gender:String((p&&p.gender)||m.gender||'').toLowerCase(),dob:(p&&p.dob)||m.dob||'',email:u.email||'',plan:plan};
   S.acct=S.user;
+  S._st={};S._fm=null;
+  cloudApply(u.id,cloudRows);cloudPush();
   S.tourPending=tourShouldShow(u);S.tour=null;
   /* Trades were already requested at the top, in parallel with the profile. The dashboard opens
      right away and the trade list fills in quietly (no second page animation, no jump to top) */
@@ -2860,7 +2863,106 @@ function stLoad(k,def){
   let v=null;try{v=JSON.parse(safeStorage.getItem('sy-'+k+'-'+S.user.id))}catch(e){}
   v=v||def;S._st[k]={u:S.user.id,v};return v;
 }
-function stSave(k,v){S._st=S._st||{};S._st[k]={u:S.user.id,v};try{safeStorage.setItem('sy-'+k+'-'+S.user.id,JSON.stringify(v))}catch(e){}}
+function stSave(k,v){
+  if(!S.user)return;
+  S._st=S._st||{};S._st[k]={u:S.user.id,v};
+  editCount[k]=(editCount[k]||0)+1;
+  const uid=S.user.id;
+  try{safeStorage.setItem('sy-'+k+'-'+uid,JSON.stringify(v))}catch(e){}
+  const M=syncMeta(uid);M[k]={...M[k],d:Math.max(Date.now(),((M[k]&&M[k].d)||0)+1)};syncMetaSave(uid,M);
+  cloudPush();
+}
+/* ===== Cloud sync (table: user_app_data) =====
+   The phone keeps a copy so the app stays fast and works offline; Supabase keeps the main copy.
+   Per item we remember: d = changed on this phone but not uploaded yet, s = synced at least once. */
+const SYNC_KEYS=['rl','gl','ntd','pm','cap'];
+function syncMeta(uid){try{return JSON.parse(safeStorage.getItem('sy-sync-'+uid))||{}}catch(e){return {}}}
+function syncMetaSave(uid,M){try{safeStorage.setItem('sy-sync-'+uid,JSON.stringify(M))}catch(e){}}
+function localData(k,uid){try{return JSON.parse(safeStorage.getItem('sy-'+k+'-'+uid))}catch(e){return null}}
+let pushChain=Promise.resolve();
+const editCount={};
+function cloudPush(){
+  pushChain=pushChain.then(async()=>{
+    if(!sb||!S.user)return;
+    const uid=S.user.id,M=syncMeta(uid);
+    const sent=SYNC_KEYS.filter(k=>M[k]&&M[k].d&&M[k].s).map(k=>({k,d:M[k].d,v:localData(k,uid)})).filter(x=>x.v);
+    if(!sent.length)return;
+    const {error}=await sb.from('user_app_data').upsert(sent.map(x=>({user_id:uid,key:x.k,value:x.v,updated_at:new Date().toISOString()})),{onConflict:'user_id,key'});
+    if(error){S.syncErr=true;console.error('Cloud backup failed',error)}
+    else{
+      S.syncErr=false;
+      const N=syncMeta(uid);
+      sent.forEach(x=>{if(N[x.k]&&N[x.k].d===x.d)N[x.k].d=0});
+      syncMetaSave(uid,N);
+    }
+    syncPaint();
+  }).catch(e=>{S.syncErr=true;console.error(e);syncPaint()});
+  return pushChain;
+}
+async function cloudFetch(uid){
+  try{
+    const q=sb.from('user_app_data').select('key,value').eq('user_id',uid).then(r=>r.error?null:(r.data||[]),()=>null);
+    return await Promise.race([q,new Promise(res=>setTimeout(()=>res(null),8000))]);
+  }catch(e){return null}
+}
+/* First sync of a phone that already has its own data: keep both where possible */
+function mergeFirst(k,loc,srv){
+  if(k==='ntd')return {...loc,...srv};
+  if(k==='pm'){
+    const done={...(loc.done||{}),...(srv.done||{})};
+    return {...srv,done};
+  }
+  if(k==='gl'){
+    const seen=new Set(),hist=[...(srv.hist||[]),...(loc.hist||[])].filter(g=>{const id=g.created||g.start+g.end+g.target;if(seen.has(id))return false;seen.add(id);return true}).sort((a,b)=>String(b.end).localeCompare(String(a.end))).slice(0,10);
+    return {active:srv.active||loc.active||null,hist};
+  }
+  return srv;
+}
+/* Puts the cloud copy on this phone. Returns true if something on screen may have changed. */
+function cloudApply(uid,rows,before){
+  if(!rows){S.syncErr=true;return false}
+  S.syncErr=false;
+  const M=syncMeta(uid),srv={};rows.forEach(r=>srv[r.key]=r.value);
+  let changed=false;
+  SYNC_KEYS.forEach(k=>{
+    if(before&&(editCount[k]||0)!==(before[k]||0))return;
+    const loc=localData(k,uid),m=M[k]||{},has=srv[k]!=null;
+    let next=loc,dirty=m.d||0;
+    if(has&&!loc){next=srv[k];dirty=0}
+    else if(has&&!m.s){next=mergeFirst(k,loc,srv[k]);dirty=JSON.stringify(next)===JSON.stringify(srv[k])?0:Date.now()}
+    else if(has&&!dirty){next=srv[k]}
+    else if(!has&&loc){dirty=dirty||Date.now()}
+    if(JSON.stringify(next)!==JSON.stringify(loc)){safeStorage.setItem('sy-'+k+'-'+uid,JSON.stringify(next));changed=true}
+    M[k]={d:dirty,s:1};
+  });
+  syncMetaSave(uid,M);
+  if(changed){S._st={};S._fm=null}
+  return changed;
+}
+let pulling=false;
+async function cloudRefresh(){
+  if(pulling||!sb||!S.user)return;
+  pulling=true;
+  try{
+    const uid=S.user.id;
+    await pushChain;
+    const before={...editCount};
+    const rows=await cloudFetch(uid);
+    if(!S.user||S.user.id!==uid)return;
+    const changed=cloudApply(uid,rows,before);
+    await cloudPush();
+    const a=document.activeElement,typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+    if(changed&&!typing&&!S.busy)render();else syncPaint();
+  }finally{pulling=false}
+}
+function syncText(){
+  if(!S.user)return '';
+  const M=syncMeta(S.user.id),waiting=SYNC_KEYS.some(k=>M[k]&&M[k].d);
+  return S.syncErr||waiting?'Cloud backup pending. Your data is on this phone and will upload when connected.':'Cloud backup is on. These settings are saved to your account.';
+}
+function syncPaint(){const el=document.getElementById('syncnote');if(el)el.textContent=syncText()}
+window.addEventListener('online',()=>cloudRefresh());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudRefresh()});
 const NTD_REASONS=['No valid setup','Expiry day skipped','Trend day','High volatility','Market holiday','Rest day'];
 const ntdGet=()=>stLoad('ntd',{});
 const rlGet=()=>stLoad('rl',{}),glGet=()=>stLoad('gl',{active:null,hist:[]});
@@ -2868,13 +2970,13 @@ const PM_DEF=['Key levels marked (PDH, PDL, PDC, Swing)','Not an expiry or runaw
 const pmGet=()=>stLoad('pm',{items:[...PM_DEF],done:{}});
 const capGet=()=>stLoad('cap',{});
 function preMarketCard(){
-  const pm=pmGet(),td=today(),ntd=ntdGet()[td];
+  const pm=pmGet(),td=today(),ntd=S.trades.some(t=>t.date===td)?null:ntdGet()[td];
   const items=pm.items||[],done=(pm.done&&pm.done[td])||[];
   const ok=items.length&&done.length>=items.length;
   const pill=ntd?'<span class="pill rvg">No Trade Day</span>':ok?'<span class="pill bk">Green Signal</span>':`<span class="pill">${done.length}/${items.length} Ready</span>`;
   let body='';
   if(ntd){
-    body=`<div class="k">Marked as No Trade Day (${esc(ntd.reason)}). Protecting capital is also a win.</div>`;
+    body=`<div class="k">Marked as No Trade Day${ntd.reason&&ntd.reason!=='No Trade Day'?' ('+esc(ntd.reason)+')':''}. Protecting capital is also a win.</div>`;
   }else if(ok&&!S.pmOpen){
     body=`<div class="row-between" style="margin:0"><span class="k pos">All ${items.length} checks passed — ready to trade with discipline.</span><button class="textbtn" data-act="pm-open">Review</button></div>`;
   }else{
@@ -2916,8 +3018,8 @@ function capCard(){
   const cfg=capGet();
   if(!cfg.startCap)return `<div class="card a-cap"><div class="card-h"><h2>${I('bank',20)}Capital &amp; 50-30-20 planner</h2></div><div class="k" style="margin-bottom:12px">Track compounding capital, 6-month reserve fund, and safe monthly withdrawals directly from your logged trades.</div><button class="btn" data-act="sub-cap">Set up planner</button></div>`;
   const c=capCalc(cfg),cPct=cfg.targetCap?Math.max(0,Math.min(100,c.cap/cfg.targetCap*100)):0,rPct=cfg.reserveTarget?Math.max(0,Math.min(100,c.res/cfg.reserveTarget*100)):0;
-  const ready=cfg.targetCap&&cfg.reserveTarget&&c.cap>=cfg.targetCap&&c.res>=cfg.reserveTarget;
-  const stPill=ready?'<span class="pill bk">Full-Time Ready!</span>':c.cap>=cfg.splitAt?`<span class="pill bk">${cfg.reinv}-${cfg.res}-${cfg.pers} Active</span>`:'<span class="pill">100% Compounding</span>';
+  const ready=cfg.targetCap&&c.cap>=cfg.targetCap&&(!cfg.reserveTarget||c.res>=cfg.reserveTarget);
+  const stPill=ready?'<span class="pill bk">Full-Time Ready!</span>':c.tm.mode==='split'?`<span class="pill bk">${cfg.reinv}-${cfg.res}-${cfg.pers} Active</span>`:c.tm.mode==='red'?'<span class="pill">Capital protected</span>':'<span class="pill">100% Compounding</span>';
   const moNote=c.tm.mode==='red'?'Red month — ₹0 withdrawal (capital protected)':c.tm.mode==='comp'?`Compounding until ${rs(cfg.splitAt)} — 100% reinvested`:`This month's ${cfg.reinv}/${cfg.res}/${cfg.pers} split`;
   return `<div class="card a-cap ${ready?'hero g':''}"><div class="card-h"><h2>${I('bank',20)}Capital &amp; withdrawal planner</h2><div style="display:flex;align-items:center;gap:8px">${stPill}<button class="textbtn" data-act="sub-cap">Edit</button></div></div>
   ${capBar('Trading capital',cPct,`${rs(c.cap)} / ${rs(cfg.targetCap)} (${Math.round(cPct)}%)`,c.cap<cfg.startCap?'var(--red)':'var(--green)')}
@@ -2954,7 +3056,7 @@ function capPage(){
 
 /* One pass over all trades: which trades broke the user's own limits (br) and which look like revenge trades (rv). Cached, so rows stay fast. */
 function flagMap(){
-  const R=rlGet(),sig=S.trades.length+'|'+Math.round(S.trades.reduce((a,t)=>a+pnl(t),0))+'|'+JSON.stringify(R);
+  const R=rlGet(),sig=JSON.stringify(R)+S.trades.map(t=>[t.id,t.date,t.time,t.qty,t.side,t.scripName,pnl(t)].join(',')).join(';');
   if(S._fm&&S._fm.sig===sig)return S._fm;
   const br={},rv={},bd=new Set(),byDay={},tp={};
   S.trades.forEach(t=>(byDay[t.date]=byDay[t.date]||[]).push(t));
@@ -2970,7 +3072,7 @@ function flagMap(){
       if(R.maxStreak&&streak>=R.maxStreak)add(t,'Traded after '+streak+' losses in a row (limit '+R.maxStreak+')','streak');
       if(R.maxTradeLoss&&p<-R.maxTradeLoss)add(t,'Lost '+rs(-p)+', above your '+rs(R.maxTradeLoss)+' per-trade limit','tradeloss');
       if(i>0){const q=L[i-1],gap=tm(t)-tm(q);
-        if(pnl(q)<0&&((t.qty>=q.qty*1.5&&gap<=30)||(gap<=10&&t.scripName&&t.scripName===q.scripName&&t.side===q.side)))rv[t.id]=1}
+        if(t.time&&q.time&&pnl(q)<0&&((t.qty>=q.qty*1.5&&gap<=30)||(gap<=10&&t.scripName&&t.scripName===q.scripName&&t.side===q.side)))rv[t.id]=1}
       run+=p;streak=p<0?streak+1:0;
     });
     if(R.maxLoss&&!lossFlag&&run<-R.maxLoss)add(L[L.length-1],'Day loss '+rs(-run)+' went past your '+rs(R.maxLoss)+' limit','dayloss');
@@ -3119,7 +3221,7 @@ function goalCard(){
   return `<div class="card d-new ${s.done?'goal-done hero g':''}"><div class="card-h"><h2>${I('trend',22)}Goal</h2><span class="pill">${s.ended?'Ended':'Till '+fmtD(s.g.end)}</span></div>${goalBody(s)}
   <button class="btn ghost" style="margin-top:14px" data-act="${s.ended?'goal-new':'sub-goal'}">${s.ended?'Set a new goal':'Edit goal'}</button></div>`;
 }
-function gdEnd(d){return d.dur==='week'?addD(today(),6):d.dur==='month'?(()=>{const x=new Date();x.setMonth(x.getMonth()+1);x.setDate(x.getDate()-1);return iso(x)})():(d.end||'')}
+function gdEnd(d){return d.dur==='week'?addD(today(),6):d.dur==='month'?(()=>{const n=new Date(),day=n.getDate(),y=n.getFullYear(),m=n.getMonth()+1,last=new Date(y,m+1,0).getDate();return iso(day>last?new Date(y,m,last):new Date(y,m,day-1))})():(d.end||'')}
 function goalPage(){
   const s=goalSt(),h=glGet().hist||[];let body;
   if(s){
@@ -3239,6 +3341,7 @@ function settingsPage(){
     ${li('check','Pre-market checklist','sub-pm',`<span class="r">${pmGet().items.length} rules</span>`)}
     ${li('bank','Capital & 50-30-20 planner','sub-cap',`<span class="r">${capGet().startCap?'Active':'Not set'}</span>`)}
   </div>
+  <div class="k" id="syncnote" style="margin:8px 4px 0">${syncText()}</div>
   <div class="sec">Appearance</div>
   <div class="seg appearance" style="margin-bottom:0">${[['auto','Auto','auto'],['light','Light','sun'],['dark','Dark','moon']].map(([k,l,ic])=>`<button class="${S.theme===k?'on':''}" data-act="theme" data-t="${k}">${I(ic,15)}<span>${l}</span></button>`).join('')}</div>
   <div class="sec">Information</div>
@@ -4326,6 +4429,7 @@ function doLogout(){
      runs in the background instead of blocking the UI */
   S.user=null;S.acct=null;S.trades=[];S.tradesLoading=false;S.connected=false;S.broker=null;S.changeModal=false;S.sheet=false;S.sub=null;S.authMode='login';S.form={};S.tab='dashboard';S.busy=null;render(true);
   ['sy-mis-ai','sy-mis-sum','sy-mis-block'].forEach(k=>safeStorage.removeItem(k));
+  S._st={};S._fm=null;S._gm={};S.rlDraft=null;S.cpDraft=null;S.gdraft=null;S.gedit=null;S.pmAdd='';S.ntdDraft=null;S.ntdModal=false;S.ntdPick=false;S.goalConfirm=false;S.calDay=null;S.syncErr=false;
   S.misAI=null;S.misSum={};S.misTried={};S.misBusy=false;S.misQ=false;S.misErr='';S.misExpand=false;S.profExpand=false;S.mostExpand=false;S.chartSel={};
   sb.auth.signOut({scope:'local'}).catch(e=>console.error(e));
 }
@@ -4428,10 +4532,10 @@ function act(a,el){
     case 'pm-open':S.pmOpen=!S.pmOpen;return render();
     case 'pm-tog':{const pm=pmGet(),td=today(),i=+el.dataset.i,d={...(pm.done||{})},arr=[...(d[td]||[])];const ix=arr.indexOf(i);if(ix>-1)arr.splice(ix,1);else arr.push(i);d[td]=arr;stSave('pm',{...pm,done:d});return render()}
     case 'pm-add':{const v=(S.pmAdd||'').trim();if(!v)return toast('Write a rule first');const pm=pmGet();stSave('pm',{...pm,items:[...(pm.items||[]),v]});S.pmAdd='';render();return toast('Rule added')}
-    case 'pm-del':{const pm=pmGet(),i=+el.dataset.i,items=(pm.items||[]).filter((_,k)=>k!==i);stSave('pm',{items,done:{}});render();return toast('Rule removed')}
+    case 'pm-del':{const pm=pmGet(),i=+el.dataset.i,items=(pm.items||[]).filter((_,k)=>k!==i),done={};Object.entries(pm.done||{}).forEach(([d,a])=>done[d]=a.filter(k=>k!==i).map(k=>k>i?k-1:k));stSave('pm',{items,done});render();return toast('Rule removed')}
     case 'pm-reset':{stSave('pm',{items:[...PM_DEF],done:{}});render();return toast('Reset to defaults')}
     case 'sub-cap':return go(()=>{S.cpDraft=null;S.sub='cap'});
-    case 'cap-save':{const d=S.cpDraft||{};const sc=+d.startCap,tc=+d.targetCap,rt=+d.reserveTarget,sa=+d.splitAt||0,r1=+d.reinv||0,r2=+d.res||0,r3=+d.pers||0;if(!(sc>0)||!(tc>0))return toast('Enter valid capital amounts');if(Math.round(r1+r2+r3)!==100)return toast('Split % must total 100%');stSave('cap',{startCap:sc,startDate:d.startDate||monthStart(),splitAt:sa,targetCap:tc,reserveTarget:rt>0?rt:0,reinv:r1,res:r2,pers:r3});S.cpDraft=null;S.sub=null;render(true);return toast('Capital planner saved')}
+    case 'cap-save':{const d=S.cpDraft||{};const sc=+d.startCap,tc=+d.targetCap,rt=+d.reserveTarget,sa=+d.splitAt||0,r1=+d.reinv||0,r2=+d.res||0,r3=+d.pers||0;if(!(sc>0)||!(tc>0))return toast('Enter valid capital amounts');if(r1<0||r2<0||r3<0||Math.round(r1+r2+r3)!==100)return toast('Split % must total 100%');stSave('cap',{startCap:sc,startDate:d.startDate||monthStart(),splitAt:sa,targetCap:tc,reserveTarget:rt>0?rt:0,reinv:r1,res:r2,pers:r3});S.cpDraft=null;S.sub=null;render(true);return toast('Capital planner saved')}
     case 'wk':S.wk=el.dataset.v;return render();
     case 'csv':return exportCSV();
     case 'theme':S.theme=el.dataset.t;try{safeStorage.setItem('tj-theme',S.theme)}catch(e){}applyTheme();return render();
