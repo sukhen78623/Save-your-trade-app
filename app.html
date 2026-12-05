@@ -629,6 +629,16 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 .rp-tf{display:flex;gap:6px;margin:0 0 8px}
 .rp-fab{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:6px;height:44px;padding:0 18px 0 12px;border-radius:999px;font-size:13px;font-weight:600;color:#fff;background:linear-gradient(180deg,rgba(125,196,138,.95),rgba(59,128,73,.92));border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 16px rgba(69,131,79,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .rp-fab:active{transform:scale(.95)}
+.pt-row{display:flex;gap:8px;margin-top:8px}.pt-row>*{flex:1;min-width:0}
+.pt-row .btn{min-height:40px;font-size:13px}
+.pt-row .field{margin:0}
+.pt-s{display:flex;gap:6px;margin-top:6px}
+.pt-seg{flex:1;height:38px;border-radius:var(--r2);border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:600;color:var(--muted)}
+.pt-seg.on{background:#45834f;border-color:#43804d;color:#fff}
+.pt-seg.on.sell{background:#d6455d;border-color:#c23a50}
+.pt-depth{margin-top:8px;font-size:12px}
+.pt-d{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:3px 0;border-top:1px solid var(--line)}
+.pt-d.h{color:var(--muted);font-size:10px;border-top:0}
 .rp-tfb{min-width:44px;height:30px;padding:0 10px;border-radius:var(--r1);border:1px solid var(--line);background:var(--bg);font-size:12px;font-weight:600;color:var(--muted)}
 .rp-tfb.on{background:#45834f;border-color:#43804d;color:#fff}
 .rp-sum{padding:12px}
@@ -2917,7 +2927,7 @@ function stSave(k,v){
 /* ===== Cloud sync (table: user_app_data) =====
    The phone keeps a copy so the app stays fast and works offline; Supabase keeps the main copy.
    Per item we remember: d = changed on this phone but not uploaded yet, s = synced at least once. */
-const SYNC_KEYS=['rl','gl','ntd','pm','cap'];
+const SYNC_KEYS=['rl','gl','ntd','pm','cap','pt'];
 function syncMeta(uid){try{return JSON.parse(safeStorage.getItem('sy-sync-'+uid))||{}}catch(e){return {}}}
 function syncMetaSave(uid,M){try{safeStorage.setItem('sy-sync-'+uid,JSON.stringify(M))}catch(e){}}
 function localData(k,uid){try{return JSON.parse(safeStorage.getItem('sy-'+k+'-'+uid))}catch(e){return null}}
@@ -3429,7 +3439,7 @@ function rpPush(){try{history.pushState({syt:1},'');S._rh=(S._rh||0)+1}catch(e){
 window.addEventListener('popstate',()=>{
   if(!(S._rh>0))return;
   S._rh--;
-  if(S.sub==='replay'||S.sub==='rppick'){rpStop();S.sub=(S.sub==='replay'&&S.rpFrom==='pick')?'rppick':null;S.error='';render(true)}
+  if(['replay','rppick','paper','ptorder'].includes(S.sub)){rpStop();S.sub=S.sub==='replay'?(S.rpFrom==='pick'?'rppick':null):S.sub==='ptorder'?'paper':null;S.error='';render(true)}
 });
 function rpStop(){clearInterval(RP.timer);RP.timer=null;const t=rpTrade(),R=t&&RP.cache[t.id];if(R)R.playing=false}
 async function rpLoad(t){
@@ -3544,7 +3554,7 @@ function replayPage(){
     ${br.length?`<div class="rb-note" style="color:var(--red-d)">${br.map(esc).join('<br>')}</div>`:''}
     ${t.mistake?`<div class="k" style="margin-top:10px">Mistake noted: <b>${esc(t.mistake)}</b></div>`:''}
   </div>
-  </div>${foot()}<button class="rp-fab" data-act="back" aria-label="Back">${I('back',20)}<span>Back</span></button></div>`;
+  </div>${foot()}<div style="height:64px"></div><button class="rp-fab" data-act="back" aria-label="Back">${I('back',20)}<span>Back</span></button></div>`;
 }
 
 function rpPickPage(){
@@ -3553,15 +3563,257 @@ function rpPickPage(){
   return `<div class="screen"><div class="grow">${bar('My trade replay')}
   <div class="card"><div class="k">Pick one of your trades to review it on the chart. Works for equity, futures and options. Only trades with an entry time are listed.</div></div>
   <div class="list" style="margin-top:12px">${rows||`<div class="empty">No trades with an entry time yet</div>`}</div>
-  </div>${foot()}<button class="rp-fab" data-act="back" aria-label="Back">${I('back',20)}<span>Back</span></button></div>`;
+  </div>${foot()}<div style="height:64px"></div><button class="rp-fab" data-act="back" aria-label="Back">${I('back',20)}<span>Back</span></button></div>`;
 }
+/* ===== Paper trading: virtual money, live prices, no real orders ===== */
+const PT_IDX={NIFTY:'99926000',BANKNIFTY:'99926009'},PT_STEP={NIFTY:50,BANKNIFTY:100};
+const PQ={q:{},busy:false,timer:null};
+const pf=v=>(+v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const ptNow=()=>new Date(Date.now()+19800000);
+function ptMarket(){const n=ptNow(),d=n.getUTCDay(),m=n.getUTCHours()*60+n.getUTCMinutes();return d>=1&&d<=5&&m>=555&&m<=930}
+function ptS(){return S.pt||(S.pt={tab:'pos',kind:'eq',q:'',und:'NIFTY',expiry:'',strike:'',ot:'CE',found:null,finding:false,side:'buy',otype:'MARKET',lim:'',qty:'',sl:'',tg:'',edit:false,amt:''})}
+function ptGet(){const d=stLoad('pt',null);if(d&&Array.isArray(d.pos))return d;return stLoad('pt_def',{start:10000,bal:10000,pos:[],ord:[],hist:[],seq:1})}
+function ptSave(d){stSave('pt',d)}
+const ptKey=x=>x.exch+':'+x.token;
+const ptDir=p=>p.side==='buy'?1:-1;
+const ptPnl=(p,ltp)=>(ltp-p.avg)*p.qty*ptDir(p);
+const ptTime=ms=>{const n=new Date(ms+19800000);return String(n.getUTCDate()).padStart(2,'0')+'/'+String(n.getUTCMonth()+1).padStart(2,'0')+' '+String(n.getUTCHours()).padStart(2,'0')+':'+String(n.getUTCMinutes()).padStart(2,'0')};
+
+/* ---- core rules (no screen code) ---- */
+function ptClose(d,p,qty,price,why,now){
+  const pnl=(price-p.avg)*qty*ptDir(p),mrg=p.avg*qty;
+  d.bal+=mrg+pnl;p.qty-=qty;p.mrg-=mrg;
+  d.hist.unshift({disp:p.disp,side:p.side,qty,entry:p.avg,exit:price,pnl,t0:p.t0,t1:now,why});
+  if(d.hist.length>200)d.hist.length=200;
+  if(p.qty<=0)d.pos=d.pos.filter(x=>x!==p);
+}
+function ptOpen(d,ins,side,qty,price,sl,tg,now){
+  const ex=d.pos.find(p=>p.token===ins.token&&p.exch===ins.exch);
+  if(ex&&ex.side!==side){
+    if(qty>ex.qty)return {ok:false,msg:'Quantity is more than your open position'};
+    ptClose(d,ex,qty,price,'Closed',now);return {ok:true};
+  }
+  if(ins.exch==='NFO'&&side==='sell')return {ok:false,msg:'Selling options to open a trade is not available yet'};
+  const mrg=price*qty;
+  if(mrg>d.bal+0.001)return {ok:false,msg:'Not enough virtual balance'};
+  d.bal-=mrg;
+  if(ex){ex.avg=(ex.avg*ex.qty+price*qty)/(ex.qty+qty);ex.qty+=qty;ex.mrg+=mrg;if(sl)ex.sl=sl;if(tg)ex.tg=tg}
+  else d.pos.push({id:d.seq++,disp:ins.disp,exch:ins.exch,token:ins.token,lot:ins.lot||1,side,qty,avg:price,mrg,sl:sl||0,tg:tg||0,t0:now});
+  return {ok:true};
+}
+/* Checks pending orders, stop loss and target against live prices. Returns messages for what happened. */
+function ptEval(d,Q,now){
+  const ev=[],fresh=q=>q&&now-(q.at||0)<15000&&+q.ltp>0;
+  d.ord.filter(o=>o.status==='OPEN').forEach(o=>{
+    const q=Q[ptKey(o)];if(!fresh(q))return;
+    const ltp=+q.ltp;
+    if((o.side==='buy'&&ltp<=o.limit)||(o.side==='sell'&&ltp>=o.limit)){
+      const r=ptOpen(d,o,o.side,o.qty,ltp,o.sl,o.tg,now);
+      o.status=r.ok?'FILLED':'REJECTED';o.msg=r.msg||'';o.fp=ltp;o.t1=now;
+      ev.push(r.ok?`Limit order filled: ${o.disp} at ${pf(ltp)}`:`Order rejected: ${r.msg}`);
+    }
+  });
+  d.pos.slice().forEach(p=>{
+    const q=Q[ptKey(p)];if(!fresh(q))return;
+    const ltp=+q.ltp,long=p.side==='buy';
+    if(p.sl&&(long?ltp<=p.sl:ltp>=p.sl)){ptClose(d,p,p.qty,ltp,'Stop loss',now);ev.push(`Stop loss hit: ${p.disp} at ${pf(ltp)}`)}
+    else if(p.tg&&(long?ltp>=p.tg:ltp<=p.tg)){ptClose(d,p,p.qty,ltp,'Target',now);ev.push(`Target hit: ${p.disp} at ${pf(ltp)}`)}
+  });
+  return ev;
+}
+function ptExpiries(und){
+  const dt=new Date(ptNow().toISOString().slice(0,10)+'T00:00:00Z'),out=[];
+  const f=x=>({d:x.toISOString().slice(0,10),l:x.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})});
+  if(und==='NIFTY'){for(let i=0;i<35&&out.length<4;i++){const x=new Date(dt.getTime()+i*864e5);if(x.getUTCDay()===2)out.push(f(x))}}
+  else{for(let m=0;m<4&&out.length<3;m++){const x=new Date(Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth()+m+1,0));while(x.getUTCDay()!==2)x.setUTCDate(x.getUTCDate()-1);if(x>=dt)out.push(f(x))}}
+  return out;
+}
+
+/* ---- live prices ---- */
+async function ptFetch(items,full){
+  try{
+    const r=await sb.functions.invoke('trade-candles',{body:{mode:'quote',items,full:!!full}});
+    const qs=r&&r.data&&r.data.quotes;if(!qs)return false;
+    const now=Date.now();Object.keys(qs).forEach(k=>{PQ.q[k]={...qs[k],at:now}});return true;
+  }catch(e){return false}
+}
+async function ptTick(){
+  if(!(S.sub==='paper'||S.sub==='ptorder')){clearInterval(PQ.timer);PQ.timer=null;return}
+  if(PQ.busy)return;PQ.busy=true;
+  try{
+    const d=ptGet(),P=ptS(),items=[],seen={};
+    const add=(e,t)=>{const k=e+':'+t;if(!seen[k]){seen[k]=1;items.push({exchange:e,token:t})}};
+    d.pos.forEach(p=>add(p.exch,p.token));d.ord.filter(o=>o.status==='OPEN').forEach(o=>add(o.exch,o.token));
+    const order=S.sub==='ptorder';
+    if(order&&P.found)add(P.found.exch,P.found.token);
+    if(order&&P.kind==='opt')add('NSE',PT_IDX[P.und]);
+    if(!items.length)return;
+    if(!(await ptFetch(items,order)))return;
+    if(S.sub!=='paper'&&S.sub!=='ptorder')return;
+    const ev=ptMarket()?ptEval(d,PQ.q,Date.now()):[];
+    if(ev.length){ptSave(d);ev.forEach(m=>toast(m));if(!(document.activeElement&&document.activeElement.tagName==='INPUT'))render()}
+    else ptPaint();
+  }finally{PQ.busy=false}
+}
+function ptStart(){ptTick();if(!PQ.timer)PQ.timer=setInterval(ptTick,3000)}
+function ptPaint(){
+  const d=ptGet();
+  document.querySelectorAll('[data-ltp]').forEach(el=>{const q=PQ.q[el.dataset.ltp];if(q&&+q.ltp>0)el.textContent=pf(q.ltp)});
+  document.querySelectorAll('[data-pnl]').forEach(el=>{
+    const p=d.pos.find(x=>String(x.id)===el.dataset.pnl),q=p&&PQ.q[ptKey(p)];
+    if(q&&+q.ltp>0){const v=ptPnl(p,+q.ltp);el.textContent=money(v);el.className='amt '+cls(v)}
+  });
+  const sm=ptSum(d),set=(id,t,c)=>{const e=document.getElementById(id);if(e){e.textContent=t;if(c!=null)e.className=c}};
+  set('ptTot',rs(sm.total));set('ptUnr',money(sm.unr),'v '+cls(sm.unr));set('ptInv',rs(sm.inv));
+  if(S.sub==='ptorder')ptPaintOrder();
+}
+function ptSum(d){
+  let inv=0,unr=0;
+  d.pos.forEach(p=>{inv+=p.mrg;const q=PQ.q[ptKey(p)];unr+=q&&+q.ltp>0?ptPnl(p,+q.ltp):0});
+  let real=0;d.hist.forEach(h=>real+=h.pnl);
+  return {inv,unr,real,total:d.bal+inv+unr};
+}
+
+/* ---- main paper trading page ---- */
+function paperPage(){
+  const d=ptGet(),P=ptS(),sm=ptSum(d),open=ptMarket();
+  setTimeout(ptStart,0);
+  const posH=d.pos.map(p=>{
+    const q=PQ.q[ptKey(p)],ltp=q&&+q.ltp>0?+q.ltp:p.avg,v=ptPnl(p,ltp),lots=Math.round(p.qty/(p.lot||1));
+    return `<div class="card rp-sum">
+      <div class="rp-h"><b>${esc(p.disp)}</b><span class="amt ${cls(v)}" data-pnl="${p.id}">${money(v)}</span></div>
+      <div class="rp-m"><span class="pill">${cap(p.side)}</span><span>Qty ${p.qty}${p.lot>1?` (${lots} lot${lots>1?'s':''})`:''} · Avg ${pf(p.avg)} · LTP <b data-ltp="${ptKey(p)}">${pf(ltp)}</b></span></div>
+      <div class="pt-row"><label class="field"><input type="number" inputmode="decimal" step="0.05" data-pt="sl:${p.id}" placeholder="Stop loss" value="${p.sl||''}"></label><label class="field"><input type="number" inputmode="decimal" step="0.05" data-pt="tg:${p.id}" placeholder="Target" value="${p.tg||''}"></label></div>
+      <div class="pt-row"><button class="btn ghost" data-act="pt-savesl" data-id="${p.id}">Save SL / Target</button><button class="btn danger" data-act="pt-exit" data-id="${p.id}">Exit</button></div>
+    </div>`}).join('');
+  const ordH=d.ord.slice().reverse().slice(0,40).map(o=>`<div class="li" style="cursor:default"><span class="grow"><b>${esc(o.disp)}</b><div class="k">${cap(o.side)} · ${o.otype}${o.otype==='LIMIT'?' '+pf(o.limit):''} · Qty ${o.qty} · ${ptTime(o.t)}${o.msg?` · ${esc(o.msg)}`:''}</div></span>${o.status==='OPEN'?`<button class="pill" data-act="pt-cancel" data-id="${o.id}">Cancel</button>`:`<span class="pill ${o.status==='FILLED'?'bk':''}">${cap(o.status.toLowerCase())}${o.fp?' @ '+pf(o.fp):''}</span>`}</div>`).join('');
+  const hisH=d.hist.slice(0,60).map(h=>`<div class="li" style="cursor:default"><span class="grow"><b>${esc(h.disp)}</b><div class="k">${cap(h.side)} · Qty ${h.qty} · ${pf(h.entry)} → ${pf(h.exit)} · ${esc(h.why)} · ${ptTime(h.t1)}</div></span><b class="${cls(h.pnl)}">${money(h.pnl)}</b></div>`).join('');
+  const tab=P.tab==='ord'?(ordH?`<div class="list">${ordH}</div>`:`<div class="empty">No orders yet</div>`):P.tab==='his'?(hisH?`<div class="list">${hisH}</div>`:`<div class="empty">No closed trades yet</div>`):(posH||`<div class="empty">No open positions. Tap New order to start.</div>`);
+  const tb=(k,l)=>`<button class="rp-tfb${P.tab===k?' on':''}" data-act="pt-tab" data-v="${k}" style="min-width:84px">${l}</button>`;
+  return `<div class="screen"><div class="grow">${bar('Paper trading')}
+  ${open?'':`<div class="card rp-sum"><div class="k">Market is closed (Mon–Fri, 9:15 to 3:30). Prices shown are the last close.</div></div>`}
+  <div class="card rp-sum">
+    <div class="k">Total virtual value</div>
+    <div class="rp-h"><b id="ptTot" style="font-size:22px">${rs(sm.total)}</b><span class="k">Started with ${rs(d.start)}</span></div>
+    <div class="stats">
+      <div class="stat"><div class="k">Available</div><div class="v">${rs(d.bal)}</div></div>
+      <div class="stat"><div class="k">In trades</div><div class="v" id="ptInv">${rs(sm.inv)}</div></div>
+      <div class="stat"><div class="k">Open P&amp;L</div><div class="v ${cls(sm.unr)}" id="ptUnr">${money(sm.unr)}</div></div>
+      <div class="stat"><div class="k">Booked P&amp;L</div><div class="v ${cls(sm.real)}">${money(sm.real)}</div></div>
+    </div>
+    <div class="pt-row" style="margin-top:10px"><button class="btn" data-act="sub-ptorder">${I('plus',18)} New order</button><button class="btn ghost" data-act="pt-edit">${P.edit?'Close':'Amount / Reset'}</button></div>
+    ${P.edit?`<div style="margin-top:10px"><div class="lbl">Virtual amount (₹)</div><label class="field"><input type="number" inputmode="numeric" step="1" data-pt="amt" placeholder="10000" value="${esc(P.amt||d.start)}"></label>
+      <div class="k" style="margin:6px 0 10px">Saving this clears all positions, orders and history, and starts fresh with this amount.</div>
+      <button class="btn danger" data-act="pt-reset">Save and reset account</button></div>`:''}
+  </div>
+  <div class="rp-tf" style="margin:2px 0 10px">${tb('pos','Positions ('+d.pos.length+')')}${tb('ord','Orders')}${tb('his','History')}</div>
+  ${tab}
+  <div class="k" style="margin:12px 2px">Practice only. No real orders are sent. Limit orders, stop loss and target are checked only while this screen is open.</div>
+  </div>${foot()}<div style="height:64px"></div><button class="rp-fab" data-act="back" aria-label="Back">${I('back',20)}<span>Back</span></button></div>`;
+}
+
+/* ---- order ticket ---- */
+function ptPaintOrder(){
+  const P=ptS(),F=P.found,q=F&&PQ.q[ptKey(F)],d=ptGet(),set=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
+  if(P.kind==='opt'){const sp=PQ.q['NSE:'+PT_IDX[P.und]],ok=sp&&+sp.ltp>0;set('ptspot',ok?pf(sp.ltp):'–');
+    if(ok&&P.strike===''){const st=PT_STEP[P.und];P.strike=String(Math.round(sp.ltp/st)*st);const i=document.querySelector('[data-pt="strike"]');if(i&&!i.value)i.value=P.strike}}
+  if(!F)return;
+  const ltp=q&&+q.ltp>0?+q.ltp:0;set('ptltp',ltp?pf(ltp):'–');
+  const de=document.getElementById('ptdepth');
+  if(de){
+    const b=(q&&q.depth&&q.depth.buy)||[],s=(q&&q.depth&&q.depth.sell)||[];let h='<div class="pt-d h"><span>Bid qty</span><span>Bid</span><span>Ask</span><span>Ask qty</span></div>';
+    for(let i=0;i<5;i++){const x=b[i],y=s[i];h+=`<div class="pt-d"><span>${x?x.quantity:'–'}</span><span class="pos">${x?pf(x.price):'–'}</span><span class="neg">${y?pf(y.price):'–'}</span><span>${y?y.quantity:'–'}</span></div>`}
+    de.innerHTML=h;
+  }
+  const lots=Math.floor(+P.qty)||0,units=lots*(F.lot||1),px=P.otype==='LIMIT'?(+P.lim||0):ltp;
+  set('ptmrg',px&&units?`Needs ₹${pf(px*units)} · Available ₹${pf(d.bal)}`:`Available ₹${pf(d.bal)}`);
+}
+function ptOrderPage(){
+  const P=ptS(),F=P.found,d=ptGet(),opt=P.kind==='opt';
+  setTimeout(()=>{ptStart();ptPaintOrder()},0);
+  const seg=(act,v,cur,l,c)=>`<button class="pt-seg${cur===v?' on '+(c||''):''}" data-act="${act}" data-v="${v}">${l}</button>`;
+  const exps=opt?ptExpiries(P.und):[];
+  const find=opt?`<div class="pt-s">${seg('pt-und','NIFTY',P.und,'Nifty')}${seg('pt-und','BANKNIFTY',P.und,'Bank Nifty')}</div>
+    <div class="k" style="margin:8px 0 4px">Spot <b id="ptspot">–</b> · tap an expiry or pick a date</div>
+    <div class="rp-tf" style="flex-wrap:wrap">${exps.map(e=>`<button class="rp-tfb${P.expiry===e.d?' on':''}" data-act="pt-exp" data-v="${e.d}" style="min-width:74px">${e.l}</button>`).join('')}</div>
+    <div class="pt-row"><label class="field"><input type="date" data-pt="expiry" value="${esc(P.expiry)}"></label><label class="field"><input type="number" inputmode="numeric" step="${PT_STEP[P.und]}" data-pt="strike" placeholder="Strike e.g. ${P.und==='NIFTY'?'25900':'59000'}" value="${esc(P.strike)}"></label></div>
+    <div class="pt-s">${seg('pt-ot','CE',P.ot,'Call (CE)')}${seg('pt-ot','PE',P.ot,'Put (PE)')}</div>`
+    :`<label class="field"><input data-pt="q" placeholder="Stock symbol, e.g. RELIANCE" autocapitalize="characters" value="${esc(P.q)}"></label>`;
+  const lot=F&&F.lot||1;
+  const tk=F?`<div class="card rp-sum" id="ptticket" style="margin-top:10px">
+      <div class="rp-h"><b>${esc(F.sym)}</b><span class="amt" id="ptltp">–</span></div>
+      <div class="rp-m"><span>${F.exch==='NFO'?`Lot size ${lot}`:'Equity'}</span></div>
+      <div id="ptdepth" class="pt-depth"></div>
+      <div class="pt-s" style="margin-top:10px">${seg('pt-side','buy',P.side,'Buy','buy')}${seg('pt-side','sell',P.side,'Sell','sell')}</div>
+      <div class="pt-s">${seg('pt-otype','MARKET',P.otype,'Market')}${seg('pt-otype','LIMIT',P.otype,'Limit')}</div>
+      ${P.otype==='LIMIT'?`<div class="lbl">Limit price</div><label class="field"><input type="number" inputmode="decimal" step="0.05" data-pt="lim" value="${esc(P.lim)}"></label>`:''}
+      <div class="lbl">${F.exch==='NFO'?`Quantity in lots (1 lot = ${lot})`:'Quantity (shares)'}</div><label class="field"><input type="number" inputmode="numeric" step="1" data-pt="qty" value="${esc(P.qty)}"></label>
+      <div class="pt-row"><div><div class="lbl">Stop loss</div><label class="field"><input type="number" inputmode="decimal" step="0.05" data-pt="sl" placeholder="optional" value="${esc(P.sl)}"></label></div><div><div class="lbl">Target</div><label class="field"><input type="number" inputmode="decimal" step="0.05" data-pt="tg" placeholder="optional" value="${esc(P.tg)}"></label></div></div>
+      <div class="k" id="ptmrg" style="margin:8px 0 10px">Available ${rs(d.bal)}</div>
+      <button class="btn ${P.side==='sell'?'danger':''}" data-act="pt-place">${P.side==='sell'?'Sell':'Buy'} ${P.otype==='LIMIT'?'(Limit)':'(Market)'}</button>
+    </div>`:'';
+  return `<div class="screen"><div class="grow">${bar('New order')}
+  ${ptMarket()?'':`<div class="card rp-sum"><div class="k">Market is closed. Prices are the last close and orders fill at that price.</div></div>`}
+  <div class="card rp-sum">
+    <div class="pt-s">${seg('pt-kind','eq',P.kind,'Equity')}${seg('pt-kind','opt',P.kind,'Nifty / BankNifty options')}</div>
+    <div style="margin-top:10px">${find}</div>
+    <button class="btn ghost" style="margin-top:10px" data-act="pt-find">${P.finding?'Searching…':'Find contract'}</button>
+  </div>
+  ${tk}
+  </div>${foot()}<div style="height:64px"></div><button class="rp-fab" data-act="back" aria-label="Back">${I('back',20)}<span>Back</span></button></div>`;
+}
+function ptField(k,v){
+  if(k.includes(':'))return;const P=ptS();P[k]=v;
+  if(['expiry','strike','q'].includes(k)&&P.found){P.found=null;const e=document.getElementById('ptticket');if(e)e.remove()}
+  if(S.sub==='ptorder')ptPaintOrder();
+}
+async function ptFind(){
+  const P=ptS();if(P.finding)return;
+  const body=P.kind==='opt'?{mode:'find',kind:'option',name:P.und,expiry:P.expiry,strike:P.strike,type:P.ot}:{mode:'find',kind:'equity',q:P.q};
+  if(P.kind==='eq'&&!String(P.q).trim())return toast('Type a stock symbol');
+  if(P.kind==='opt'&&(!P.expiry||!(+P.strike>0)))return toast('Pick an expiry date and enter a strike');
+  P.finding=true;P.found=null;render();
+  try{
+    const r=await sb.functions.invoke('trade-candles',{body});
+    const f=r&&r.data&&r.data.found;
+    if(!f)toast((r&&r.data&&r.data.reason)||'Could not find it');
+    else if(!f.lot)toast('Lot size not available yet. Please try again');
+    else{P.found=f;P.qty=P.qty||'1'}
+  }catch(e){toast('Could not reach the price service')}
+  P.finding=false;render();
+  if(P.found)ptTick();
+}
+function ptPlace(){
+  const P=ptS(),F=P.found;if(!F)return toast('Find a contract first');
+  const q=PQ.q[ptKey(F)],ltp=q&&+q.ltp>0?+q.ltp:0;if(!ltp)return toast('Live price is not available yet');
+  const lots=Math.floor(+P.qty);if(!(lots>0))return toast('Enter a quantity');
+  const units=lots*(F.lot||1),lim=P.otype==='LIMIT'?+P.lim:0;
+  if(P.otype==='LIMIT'&&!(lim>0))return toast('Enter a limit price');
+  const ref=lim||ltp,sl=P.sl===''?0:+P.sl,tg=P.tg===''?0:+P.tg,buy=P.side==='buy';
+  if(sl&&(buy?sl>=ref:sl<=ref))return toast(buy?'Stop loss must be below the price':'Stop loss must be above the price');
+  if(tg&&(buy?tg<=ref:tg>=ref))return toast(buy?'Target must be above the price':'Target must be below the price');
+  const d=ptGet(),now=Date.now(),ins={disp:F.sym,exch:F.exch,token:F.token,lot:F.lot||1};
+  const o={id:d.seq++,...ins,side:P.side,otype:P.otype,limit:lim,qty:units,sl,tg,status:'OPEN',msg:'',t:now,fp:0};
+  const marketable=P.otype==='MARKET'||(buy?lim>=ltp:lim<=ltp);
+  if(marketable){
+    const r=ptOpen(d,ins,P.side,units,ltp,sl,tg,now);
+    if(!r.ok)return toast(r.msg);
+    o.status='FILLED';o.fp=ltp;o.t1=now;
+  }
+  d.ord.push(o);if(d.ord.length>80)d.ord.splice(0,d.ord.length-80);
+  ptSave(d);
+  toast(marketable?`${cap(P.side)} done at ${pf(ltp)}`:'Limit order placed');
+  P.tab=marketable?'pos':'ord';P.found=null;P.qty='';P.sl='';P.tg='';P.lim='';
+  if(S._rh>0)history.back();else{S.sub='paper';render(true)}
+}
+
 function quickActionsCard(){
   return `<div class="card d-new"><div class="card-h"><h2>${I('plus',22)}Quick actions</h2></div>
   <div class="qa-g">
     <button class="qa-b" data-act="add-trade">${I('plus',22)}<span>Add trade</span></button>
     <button class="qa-b" data-act="tab" data-tab="trades">${I('trades',22)}<span>My journal</span></button>
     <button class="qa-b" data-act="sub-rppick">${I('clock',22)}<span>My trade replay</span></button>
-    <button class="qa-b" data-act="tab" data-tab="learn">${I('trend',22)}<span>Paper trading</span></button>
+    <button class="qa-b" data-act="sub-paper">${I('trend',22)}<span>Paper trading</span></button>
   </div></div>`;
 }
 function learnPage(){
@@ -3573,8 +3825,9 @@ function learnPage(){
     <div class="card"><div class="card-h"><h2>${I('clock',22)}My trade replay</h2></div>
       <div class="k" style="margin-bottom:12px">Pick one of your own trades and review it on the chart, with your entry and exit marked. Equity, futures and options, with 1, 3, 5 and 15 minute candles.</div>
       <button class="btn" data-act="sub-rppick">Pick a trade to replay</button></div>
-    <div class="card"><div class="card-h"><h2>${I('trend',22)}Paper trading</h2><span class="pill">Coming soon</span></div>
-      <div class="k">Practise on live prices with a virtual balance. No real orders are ever sent.</div></div>
+    <div class="card"><div class="card-h"><h2>${I('trend',22)}Paper trading</h2></div>
+      <div class="k" style="margin-bottom:12px">Practise on live prices with a virtual balance. Equity and Nifty / BankNifty options. No real orders are ever sent.</div>
+      <button class="btn" data-act="sub-paper">Open paper trading</button></div>
   </div>`;
 }
 const NAV=[['dashboard','navHome','Home'],['trades','navTrades','Journal'],['learn','navLearn','Learn'],['analytics','navAnalytics','Analytics'],['settings','navSettings','Settings']];
@@ -3870,6 +4123,8 @@ function subView(){
     case 'pm':return pmPage();
     case 'replay':return replayPage();
     case 'rppick':return rpPickPage();
+    case 'paper':return paperPage();
+    case 'ptorder':return ptOrderPage();
     case 'cap':return capPage();
   }
   return '';
@@ -4720,8 +4975,8 @@ function act(a,el){
     case 'del-trade':S.delModal=true;ovFresh=true;return render();
     case 'confirm-del-trade':return deleteManualTrade();
     case 'back':
-      if((S.sub==='replay'||S.sub==='rppick')&&S._rh>0){history.back();return}
-      if(S.sub==='password'||S.sub==='email'){S.sub='profile';}else if(S.sub==='replay'&&S.rpFrom==='pick'){rpStop();S.sub='rppick';}else{S.sub=null;}
+      if(['replay','rppick','paper','ptorder'].includes(S.sub)&&S._rh>0){history.back();return}
+      if(S.sub==='password'||S.sub==='email'){S.sub='profile';}else if(S.sub==='replay'&&S.rpFrom==='pick'){rpStop();S.sub='rppick';}else if(S.sub==='ptorder'){S.sub='paper';}else{S.sub=null;}
       return go(()=>{});
     case 'sub-profile':return go(()=>{S.draft={...S.user};S.sub='profile'});
     case 'sub-subscription':return go(()=>{S.sub='subscription'});
@@ -4759,6 +5014,29 @@ function act(a,el){
       const sl=document.getElementById('rpseek');if(sl)sl.max=R.c.length-1;
       const nt=document.getElementById('rpnote');if(nt)nt.textContent=R.tf+'-minute candles. Replay starts a few candles before your entry.';
       return rpDraw()}
+    case 'sub-paper':return go(()=>{rpStop();rpPush();S.sub='paper'});
+    case 'sub-ptorder':return go(()=>{rpPush();S.sub='ptorder'});
+    case 'pt-tab':ptS().tab=el.dataset.v;return render();
+    case 'pt-edit':{const P=ptS();P.edit=!P.edit;P.amt='';return render()}
+    case 'pt-reset':{const a=Math.round(+(ptS().amt||ptGet().start));if(!(a>=100&&a<=100000000))return toast('Enter an amount between ₹100 and ₹10,00,00,000');if(!confirm('Reset your paper account with ₹'+a.toLocaleString('en-IN')+'? All positions, orders and history will be cleared.'))return;ptSave({start:a,bal:a,pos:[],ord:[],hist:[],seq:1});const P=ptS();P.edit=false;P.amt='';P.tab='pos';render();return toast('Account reset')}
+    case 'pt-kind':{const P=ptS();P.kind=el.dataset.v;P.found=null;return render()}
+    case 'pt-und':{const P=ptS();P.und=el.dataset.v;P.found=null;P.expiry='';P.strike='';return render()}
+    case 'pt-ot':{const P=ptS();P.ot=el.dataset.v;P.found=null;return render()}
+    case 'pt-exp':{const P=ptS();P.expiry=el.dataset.v;P.found=null;return render()}
+    case 'pt-side':ptS().side=el.dataset.v;return render();
+    case 'pt-otype':ptS().otype=el.dataset.v;return render();
+    case 'pt-find':return ptFind();
+    case 'pt-place':return ptPlace();
+    case 'pt-exit':{const d=ptGet(),p=d.pos.find(x=>String(x.id)===el.dataset.id);if(!p)return;const q=PQ.q[ptKey(p)];if(!(q&&+q.ltp>0))return toast('Live price is not available yet');ptClose(d,p,p.qty,+q.ltp,'Closed',Date.now());ptSave(d);render();return toast('Position closed at '+pf(q.ltp))}
+    case 'pt-cancel':{const d=ptGet(),o=d.ord.find(x=>String(x.id)===el.dataset.id);if(o&&o.status==='OPEN'){o.status='CANCELLED';ptSave(d);render()}return}
+    case 'pt-savesl':{
+      const d=ptGet(),p=d.pos.find(x=>String(x.id)===el.dataset.id);if(!p)return;
+      const g=k=>{const i=document.querySelector(`[data-pt="${k}:${p.id}"]`);return i&&i.value!==''?+i.value:0};
+      const sl=g('sl'),tg=g('tg'),q=PQ.q[ptKey(p)],ref=q&&+q.ltp>0?+q.ltp:p.avg,long=p.side==='buy';
+      if(sl&&(long?sl>=ref:sl<=ref))return toast(long?'Stop loss must be below the price':'Stop loss must be above the price');
+      if(tg&&(long?tg<=ref:tg>=ref))return toast(long?'Target must be above the price':'Target must be below the price');
+      p.sl=sl;p.tg=tg;ptSave(d);return toast('Saved');
+    }
     case 'rp-play':return rpCtl('play');
     case 'rp-prev':return rpCtl('prev');
     case 'rp-next':return rpCtl('next');
@@ -4798,6 +5076,7 @@ function onField(e){
   if(t.dataset.ge){S.gedit=S.gedit||{};S.gedit[t.dataset.ge]=t.value}
   if(t.dataset.pm==='add')S.pmAdd=t.value;
   if(t.dataset.rp==='seek')rpSeek(t.value);
+  if(t.dataset.pt)ptField(t.dataset.pt,t.value);
   if(t.dataset.cp){S.cpDraft=S.cpDraft||{};S.cpDraft[t.dataset.cp]=t.value}
 }
 document.addEventListener('input',onField);
