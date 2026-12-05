@@ -626,6 +626,9 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 .rp-b{width:44px;height:44px;border-radius:var(--r2);border:1px solid var(--line);background:var(--bg);color:var(--text);display:grid;place-items:center;font-size:13px;font-weight:600}
 .rp-b.main{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#5d9d67 0%,#45834f 100%);border-color:#43804d;color:#fff}
 .rp-b.sp{color:var(--green-d)}
+.rp-tf{display:flex;gap:6px;margin:0 0 8px}
+.rp-tfb{min-width:44px;height:30px;padding:0 10px;border-radius:var(--r1);border:1px solid var(--line);background:var(--bg);font-size:12px;font-weight:600;color:var(--muted)}
+.rp-tfb.on{background:#45834f;border-color:#43804d;color:#fff}
 .qa-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .qa-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;padding:10px 8px;border-radius:var(--r2);border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:500;text-align:center}
 .qa-b svg{color:var(--green-d)}
@@ -3386,19 +3389,33 @@ function rpTrade(){return S.trades.find(t=>t.id===S.replayId)}
 function rpMin(hhmm){const m=/^(\d{1,2}):(\d{2})/.exec(String(hhmm||''));return m?(+m[1])*60+(+m[2]):null}
 function rpFmt(min){return String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0')}
 function rpCandleMin(ts){const d=new Date((ts+19800)*1000);return d.getUTCHours()*60+d.getUTCMinutes()}
+function rpAgg(base,tf){
+  if(tf===1)return base;
+  const o=[];let cur=null,b=-1;
+  for(const k of base){const bk=Math.floor((rpCandleMin(k[0])-555)/tf);
+    if(bk!==b){cur=[k[0],k[1],k[2],k[3],k[4],+k[5]||0];o.push(cur);b=bk}
+    else{cur[2]=Math.max(cur[2],k[2]);cur[3]=Math.min(cur[3],k[3]);cur[4]=k[4];cur[5]+=+k[5]||0}}
+  return o;
+}
+function rpIdxAt(c,min){let r=0;for(let j=0;j<c.length;j++){if(rpCandleMin(c[j][0])<=min)r=j;else break}return r}
+function rpStartIdx(R){return Math.max(0,R.ei-(R.tf===1?10:5))}
+function rpSetTf(R,t,tf){
+  const cm=rpCandleMin(R.c[R.i][0]);
+  R.tf=tf;R.c=rpAgg(R.base,tf);R.ei=rpIdxAt(R.c,rpMin(t.time));R.i=rpIdxAt(R.c,cm);
+}
 function rpStop(){clearInterval(RP.timer);RP.timer=null;const t=rpTrade(),R=t&&RP.cache[t.id];if(R)R.playing=false}
 async function rpLoad(t){
   const em=rpMin(t.time);
   if(em==null){RP.cache[t.id]={status:'notime'};return}
   RP.cache[t.id]={status:'loading'};
   try{
-    const xm=rpMin(t.exitTime),from=Math.max(555,em-30),to=Math.min(930,Math.max(em+90,xm==null?0:xm+30));
+    const xm=rpMin(t.exitTime),from=555,to=Math.min(930,Math.max(em+120,xm==null?0:xm+30));
     const r=await sb.functions.invoke('trade-candles',{body:{scrip:t.scripName,date:t.date,from:rpFmt(from),to:rpFmt(to),broker:t.broker||''}});
     const c=r&&r.data&&Array.isArray(r.data.candles)?r.data.candles:null;
     if(r.error||!c||!c.length)RP.cache[t.id]={status:'nodata'};
     else{
-      const ei=Math.max(0,c.findIndex(k=>rpCandleMin(k[0])>=em));
-      RP.cache[t.id]={status:'ready',c,ei,i:Math.max(0,ei-10),playing:false,speed:1};
+      const ei=rpIdxAt(c,em),R={status:'ready',base:c,c,tf:1,ei,i:0,playing:false,speed:1};
+      R.i=rpStartIdx(R);RP.cache[t.id]=R;
     }
   }catch(e){RP.cache[t.id]={status:'nodata'}}
   if(S.sub==='replay'&&S.replayId===t.id)render();
@@ -3429,7 +3446,7 @@ function rpDraw(){
     const ex=x(R.ei),buy=t.side==='buy',ey=buy?y(c[R.ei][3])+9:y(c[R.ei][2])-9;
     s+=`<path d="${buy?`M${ex} ${ey-6}l5 9h-10z`:`M${ex} ${ey+6}l5 -9h-10z`}" fill="${buy?'var(--green)':'var(--red)'}" stroke="var(--surface)" stroke-width="1"/>`;
   }
-  const xm=rpMin(t.exitTime),xi=xm==null?-1:c.findIndex(k=>rpCandleMin(k[0])>=xm);
+  const xm=rpMin(t.exitTime),xi=xm==null?-1:rpIdxAt(c,xm);
   if(xi>=0&&R.i>=xi&&xi>=st){const px=x(xi),py=y(t.exit);s+=`<circle cx="${px}" cy="${py}" r="5" fill="var(--surface)" stroke="var(--text)" stroke-width="2"/>`}
   const lab=(j,anc)=>`<text x="${x(j)}" y="${H-6}" font-size="9" text-anchor="${anc}" fill="var(--muted)">${rpFmt(rpCandleMin(c[j][0]))}</text>`;
   s+=lab(st,'start');if(R.i-st>20)s+=lab(Math.floor((st+R.i)/2),'middle');if(R.i>st)s+=lab(R.i,'end');
@@ -3447,10 +3464,10 @@ function rpStart(R){
 function rpCtl(a){
   const t=rpTrade(),R=t&&RP.cache[t.id];if(!R||R.status!=='ready')return;
   const n=R.c.length;
-  if(a==='play'){if(R.playing)rpStop();else{if(R.i>=n-1)R.i=Math.max(0,R.ei-10);rpStart(R)}}
+  if(a==='play'){if(R.playing)rpStop();else{if(R.i>=n-1)R.i=rpStartIdx(R);rpStart(R)}}
   else if(a==='next'){rpStop();R.i=Math.min(n-1,R.i+1)}
   else if(a==='prev'){rpStop();R.i=Math.max(0,R.i-1)}
-  else if(a==='reset'){rpStop();R.i=Math.max(0,R.ei-10)}
+  else if(a==='reset'){rpStop();R.i=rpStartIdx(R)}
   else if(a==='speed'){R.speed=R.speed===1?2:R.speed===2?5:1;if(R.playing)rpStart(R)}
   rpDraw();
 }
@@ -3464,7 +3481,8 @@ function replayPage(){
   const E=effFlags(t),br=flagMap().br[t.id]||[];
   const dsc=(ic,lb,on)=>`<div class="it ${on?'bad':'good'}">${I(ic,22)}<span class="k">${lb}</span><b class="${on?'neg':'pos'}">${on?'Yes':'No'}</b></div>`;
   let chart;
-  if(R.status==='ready')chart=`<div id="rpchart" class="rp-chart"></div>
+  if(R.status==='ready')chart=`<div class="rp-tf">${[1,3,5,15].map(v=>`<button class="rp-tfb${R.tf===v?' on':''}" data-act="rp-tf" data-v="${v}" aria-label="${v} minute candles">${v}m</button>`).join('')}</div>
+    <div id="rpchart" class="rp-chart"></div>
     <div class="rp-time k" id="rptime"></div>
     <input type="range" id="rpseek" class="rp-seek" min="0" max="${R.c.length-1}" value="${R.i}" data-rp="seek" aria-label="Seek">
     <div class="rp-ctl">
@@ -3474,8 +3492,8 @@ function replayPage(){
       <button class="rp-b" data-act="rp-next" aria-label="Forward one candle">${I('chev',20)}</button>
       <button class="rp-b sp" id="rpspeed" data-act="rp-speed" aria-label="Speed">1x</button>
     </div>
-    <div class="k" style="margin-top:8px">1-minute candles. Replay starts a few candles before your entry.</div>`;
-  else chart=`<div class="empty">${R.status==='loading'?'Loading chart…':R.status==='notime'?'This trade has no entry time, so it can’t be placed on a chart.':'Chart data isn’t available for this trade yet.'}</div>`;
+    <div class="k" style="margin-top:8px">${R.tf}-minute candles. Replay starts a few candles before your entry.</div>`;
+  else chart=`<div class="empty">${R.status==='loading'?'Loading chart…':R.status==='notime'?'This trade has no entry time, so it can’t be placed on a chart.':/\d(CE|PE)$/.test(String(t.scripName||'').toUpperCase().replace(/\s+/g,''))?'Chart data isn’t available for this option. Expired option contracts often have no chart data.':'Chart data isn’t available for this trade yet.'}</div>`;
   if(R.status==='ready')setTimeout(rpDraw,0);
   return `<div class="screen"><div class="grow">${bar('Trade replay')}
   <div class="card">
@@ -3500,12 +3518,20 @@ function replayPage(){
   </div>${foot()}</div>`;
 }
 
+function rpPickPage(){
+  const list=S.trades.filter(t=>t.scripName&&t.date&&t.time).slice().sort((a,b)=>(b.date+String(b.time)).localeCompare(a.date+String(a.time))).slice(0,60);
+  const rows=list.map(t=>{const p=pnl(t);return `<button class="li" data-act="replay" data-from="pick" data-id="${t.id}"><span class="grow"><b>${esc(t.scripName)}</b><div class="k">${fmtD(t.date)} · ${esc(String(t.time).slice(0,5))} · ${cap(t.side)} · Qty ${num(t.qty)}</div></span><b class="${cls(p)}">${money(p)}</b></button>`}).join('');
+  return `<div class="screen"><div class="grow">${bar('My trade replay')}
+  <div class="card"><div class="k">Pick one of your trades to review it on the chart. Works for equity, futures and options. Only trades with an entry time are listed.</div></div>
+  <div class="list" style="margin-top:12px">${rows||`<div class="empty">No trades with an entry time yet</div>`}</div>
+  </div>${foot()}</div>`;
+}
 function quickActionsCard(){
   return `<div class="card d-new"><div class="card-h"><h2>${I('plus',22)}Quick actions</h2></div>
   <div class="qa-g">
     <button class="qa-b" data-act="add-trade">${I('plus',22)}<span>Add trade</span></button>
     <button class="qa-b" data-act="tab" data-tab="trades">${I('trades',22)}<span>My journal</span></button>
-    <button class="qa-b" data-act="tab" data-tab="learn">${I('clock',22)}<span>My trade replay</span></button>
+    <button class="qa-b" data-act="sub-rppick">${I('clock',22)}<span>My trade replay</span></button>
     <button class="qa-b" data-act="tab" data-tab="learn">${I('trend',22)}<span>Paper trading</span></button>
   </div></div>`;
 }
@@ -3515,8 +3541,9 @@ function learnPage(){
     <div class="card"><div class="card-h"><h2>${I('navLearn',22)}Read</h2></div>
       <div class="k" style="margin-bottom:12px">Trading basics, risk management, psychology and discipline, explained simply.</div>
       <a class="btn" href="https://saveyourtrade.in/blog" target="_blank" rel="noopener noreferrer">Open learning articles</a></div>
-    <div class="card"><div class="card-h"><h2>${I('clock',22)}My trade replay</h2><span class="pill">Coming soon</span></div>
-      <div class="k">Pick one of your own trades and review it on the chart, with your entry and exit marked.</div></div>
+    <div class="card"><div class="card-h"><h2>${I('clock',22)}My trade replay</h2></div>
+      <div class="k" style="margin-bottom:12px">Pick one of your own trades and review it on the chart, with your entry and exit marked. Equity, futures and options, with 1, 3, 5 and 15 minute candles.</div>
+      <button class="btn" data-act="sub-rppick">Pick a trade to replay</button></div>
     <div class="card"><div class="card-h"><h2>${I('trend',22)}Paper trading</h2><span class="pill">Coming soon</span></div>
       <div class="k">Practise on live prices with a virtual balance. No real orders are ever sent.</div></div>
   </div>`;
@@ -3813,6 +3840,7 @@ function subView(){
     case 'goal':return goalPage();
     case 'pm':return pmPage();
     case 'replay':return replayPage();
+    case 'rppick':return rpPickPage();
     case 'cap':return capPage();
   }
   return '';
@@ -4663,7 +4691,7 @@ function act(a,el){
     case 'del-trade':S.delModal=true;ovFresh=true;return render();
     case 'confirm-del-trade':return deleteManualTrade();
     case 'back':
-      if(S.sub==='password'||S.sub==='email'){S.sub='profile';}else{S.sub=null;}
+      if(S.sub==='password'||S.sub==='email'){S.sub='profile';}else if(S.sub==='replay'&&S.rpFrom==='pick'){rpStop();S.sub='rppick';}else{S.sub=null;}
       return go(()=>{});
     case 'sub-profile':return go(()=>{S.draft={...S.user};S.sub='profile'});
     case 'sub-subscription':return go(()=>{S.sub='subscription'});
@@ -4694,7 +4722,9 @@ function act(a,el){
     case 'goal-ask':return goalAsk();
     case 'goal-lock':return goalLock();
     case 'goal-new':return goalNew();
-    case 'replay':return go(()=>{rpStop();S.replayId=+el.dataset.id;S.sub='replay';S.subFrom='main'});
+    case 'replay':return go(()=>{rpStop();S.replayId=+el.dataset.id;S.rpFrom=el.dataset.from||'';S.sub='replay';S.subFrom='main'});
+    case 'sub-rppick':return go(()=>{rpStop();S.sub='rppick'});
+    case 'rp-tf':{const t=rpTrade(),R=t&&RP.cache[t.id];if(!R||R.status!=='ready')return;rpStop();rpSetTf(R,t,+el.dataset.v);return render()}
     case 'rp-play':return rpCtl('play');
     case 'rp-prev':return rpCtl('prev');
     case 'rp-next':return rpCtl('next');
