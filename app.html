@@ -996,6 +996,22 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 .ptx .ptx-switch .pt-seg.on{background:var(--surface);color:var(--text)}
 .ptx .ptx-acts .exit{color:var(--red)}
 .ptx .pt-go:disabled{background:var(--surface2);color:var(--muted)}
+/* compact modern: stock strip, Real/Paper toggle */
+.ptx .ptx-sym{gap:8px;margin:0 0 4px;padding:4px 4px 4px 14px;border-radius:99px}
+.ptx .ptx-sym .ptx-grow{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px}
+.ptx .ptx-sym .ptx-grow>b{font-size:13px;min-width:0}
+.ptx .ptx-sym .ptx-grow>span{font-size:10px;white-space:nowrap}
+.ptx .ptx-sym .ptx-r>span:not(.amt){display:none}
+.ptx .ptx-sym .amt{font-size:14px;line-height:1.2}
+.ptx-swap{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);color:var(--muted)}
+.ptx-swap:active{background:var(--surface2)}
+.ptx-swap svg{width:15px;height:15px}
+.ptx .ptx-warn{margin:0 0 6px;padding:6px 12px;border-radius:14px;text-align:center;line-height:1.4}
+.ptx .pt-chslot{border-radius:16px}
+.ptx .pt-chw.fs .pt-chslot{border-radius:0}
+.vtog{width:max-content;margin:0 auto 10px;gap:2px;padding:2px;border-radius:99px}
+.vtog button{flex:none;min-width:72px;height:28px;padding:0 14px;border-radius:99px;font-size:12px}
+.ptx-flag{width:max-content;max-width:100%;margin:0 auto 12px;padding:4px 14px;border-radius:99px;font-size:10px;text-align:center}
 </style>
 </head>
 <body>
@@ -4150,7 +4166,7 @@ function ptOrderPage(){
   const finder=showFind?`<div class="ptx-card"><div class="ptx-switch">${[['eq','Stocks'],['opt','Index options']].map(([k,l])=>`<button class="${P.kind===k?'on':''}" data-act="pt-kind" data-v="${k}">${l}</button>`).join('')}</div>${find}</div>`:'';
   const lot=F&&F.lot||1,sell=P.side==='sell',lim=P.otype==='LIMIT',fo=F&&F.exch==='NFO';
   const slOn=P.risk||P.sl!==''||P.tg!=='';
-  const top=F?`<div class="ptx-sym"><div class="ptx-grow"><b>${esc(F.sym)}</b><span>${fo?`NFO · Lot ${lot}`:'NSE · Equity'}</span></div><div class="ptx-r"><span class="amt" id="ptltp">–</span><span>LTP</span></div><button class="ptx-chip" data-act="pt-fo">${P.fo?'Close':'Change'}</button></div>`:'';
+  const top=F?`<div class="ptx-sym"><div class="ptx-grow"><b>${esc(F.sym)}</b><span>${fo?`NFO · Lot ${lot}`:'NSE · Equity'}</span></div><div class="ptx-r"><span class="amt" id="ptltp">–</span><span>LTP</span></div><button class="ptx-swap" data-act="pt-fo" title="${P.fo?'Close':'Change stock'}" aria-label="${P.fo?'Close':'Change stock'}">${P.fo?PCI('<path d="M6 6l12 12M18 6L6 18"/>'):PCI('<path d="M7 7h13l-3-3M17 17H4l3 3"/>')}</button></div>`:'';
   const tk=F?`<div class="ptx-card" id="ptticket">
       <div class="pt-s ptx-bs">${seg('pt-side','buy',P.side,'Buy','buy')}${seg('pt-side','sell',P.side,'Sell','sell')}</div>
       <div class="ptx-switch">${[['MARKET','Market'],['LIMIT','Limit']].map(([k,l])=>`<button class="pt-seg${P.otype===k?' on':''}" data-act="pt-otype" data-v="${k}">${l}</button>`).join('')}</div>
