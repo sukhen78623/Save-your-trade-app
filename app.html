@@ -763,6 +763,17 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 #app.enter .screen>.grow>*,#app.enter :is(.dash,.agrid)>*{animation:none!important}
 .gauge-num{opacity:1!important;animation:none!important}
 .gauge-fg{stroke-dashoffset:0!important;animation:none!important}
+.rtabs{flex-wrap:nowrap;gap:4px}
+.rtabs button{flex:1 1 auto;white-space:nowrap;padding:6px 3px;font-size:11px}
+.d-discscore{padding:10px 12px}
+.d-discscore .card-h{margin-bottom:2px}
+.d-discscore .card-h+.k{margin:0!important}
+.d-discscore .stats{margin-top:6px!important;gap:5px}
+.d-discscore .stat{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:5px 8px}
+.d-discscore .stat .k{font-size:11px;line-height:1.2}
+.d-discscore .stat .v{margin:0;font-size:13px}
+.d-discscore>.k:last-child{margin-top:6px!important;font-size:10.5px;line-height:1.35}
+@media (min-width:768px){.a-glance .stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -2199,7 +2210,6 @@ function disciplineCard(key){
 
 function dashboard(){
   const td=stats(S.trades.filter(t=>t.date===today()));
-  const mo=stats(S.trades.filter(t=>inR('monthly',t)));
   const recent=sorted(S.trades).slice(0,3);
   return `<div class="dash">
   <div class="top">
@@ -2232,25 +2242,6 @@ function dashboard(){
 
   ${calendarCard()}
 
-  <div class="card d-month">
-    <div class="card-h"><h2>${I('calendar2',22)}Monthly performance</h2></div>
-    ${filterUI('monthly')}
-    <div class="k">Total P&amp;L</div>
-    <div class="mid ${cls(mo.total)}">${money(mo.total)}</div>
-    ${curveChart(mo.days)}
-    <div class="stats">
-      <div class="stat"><div class="k">Win rates</div><div class="v ${mo.w+mo.l?'':'zero'}">${mo.rate}%</div></div>
-      <div class="stat"><div class="k">Profit factor</div><div class="v ${mo.w+mo.l?(mo.pf>1?'pos':mo.pf<1?'neg':''):'zero'}">${mo.w+mo.l?pfStr(mo.pf):'–'}</div></div>
-      <div class="stat"><div class="k">Win trades</div><div class="v ${mo.w?'pos':'zero'}">${mo.w}</div></div>
-      <div class="stat"><div class="k">Loss trades</div><div class="v ${mo.l?'neg':'zero'}">${mo.l}</div></div>
-      <div class="stat"><div class="k">Best day</div><div class="v ${mo.best?cls(mo.best.v):'zero'}">${mo.best?money(mo.best.v):'–'}</div><div class="s">${mo.best?fmtD(mo.best.d):''}</div></div>
-      <div class="stat"><div class="k">Worst day</div><div class="v ${mo.worst?cls(mo.worst.v):'zero'}">${mo.worst?money(mo.worst.v):'–'}</div><div class="s">${mo.worst?fmtD(mo.worst.d):''}</div></div>
-    </div>
-  </div>
-
-  ${disciplineCard('discipline')}
-
-  ${learnPreviewCard()}
   </div>`;
 }
 
@@ -2831,7 +2822,7 @@ function disciplineGauge(){
   const pt=v=>{const a=Math.PI*(1-v/100);return [cx+r*Math.cos(a),cy-r*Math.sin(a)]};
   const [sx,sy]=pt(0),[ex,ey]=pt(100);
   const fg=score!=null?(()=>{const [fx,fy]=pt(score);const len=Math.max(0.001,Math.PI*r*score/100);return `<path d="M${sx},${sy} A${r},${r} 0 0 1 ${fx},${fy}" fill="none" stroke="${tcol(tier)}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${len}" stroke-dashoffset="${len}" class="gauge-fg"/>`})():'';
-  const svg=`<svg width="170" height="102" viewBox="0 0 200 120" style="max-width:100%;height:auto" role="img" aria-label="Discipline score gauge">
+  const svg=`<svg width="220" height="132" viewBox="0 0 200 120" style="max-width:100%;height:auto" role="img" aria-label="Discipline score gauge">
     <path d="M${sx},${sy} A${r},${r} 0 0 1 ${ex},${ey}" fill="none" stroke="var(--line)" stroke-width="16" stroke-linecap="round"/>
     ${fg}
     <text x="100" y="82" text-anchor="middle" fill="var(--text)" font-size="34" font-weight="700" font-family="Roboto,sans-serif" class="gauge-num" ${score!=null?`data-target="${score}"`:''}>${score!=null?score:'–'}</text>
@@ -2863,12 +2854,26 @@ function rangeLabel(){
   return f?f[1]:'This Month';
 }
 function analyticsPage(){
+  const mo=stats(S.trades.filter(t=>inR('analytics',t)));
   return `<div class="title">Analytics</div>
   <div class="agrid">
-  <div class="a-range"><div class="rtabs">${[['today','Today'],['thisweek','This Week'],['this','This Month'],['all','All Time'],['custom','Custom Date Range']].map(([v,l])=>`<button class="${S.R.analytics.mode===v?'on':''}" data-act="atab" data-v="${v}" aria-pressed="${S.R.analytics.mode===v}">${l}</button>`).join('')}</div>
+  <div class="a-range"><div class="rtabs">${[['today','Today'],['thisweek','This Week'],['this','This Month'],['all','All Time'],['custom','Custom']].map(([v,l])=>`<button class="${S.R.analytics.mode===v?'on':''}" data-act="atab" data-v="${v}" aria-pressed="${S.R.analytics.mode===v}">${l}</button>`).join('')}</div>
     ${S.R.analytics.mode==='custom'?`<div class="range" style="margin:10px 0 0"><label><span>From</span><input type="date" data-rng="analytics" data-side="from" value="${S.R.analytics.from}"></label><label><span>To</span><input type="date" data-rng="analytics" data-side="to" value="${S.R.analytics.to}"></label></div>`:''}
     <div class="k" style="margin-top:8px">Applies to the cards below, except Weekly review</div></div>
-  <div class="card a-net"><div class="card-h"><h2>${I('trend',22)}Gross P&amp;L</h2></div>${netChart()}</div>
+  <div class="card a-net a-glance">
+    <div class="card-h"><h2>${I('calendar2',22)}Performance at Glance</h2><span class="pill">${esc(rangeLabel())}</span></div>
+    <div class="k">Total P&amp;L</div>
+    <div class="mid ${cls(mo.total)}">${money(mo.total)}</div>
+    ${curveChart(mo.days)}
+    <div class="stats">
+      <div class="stat"><div class="k">Win rates</div><div class="v ${mo.w+mo.l?'':'zero'}">${mo.rate}%</div></div>
+      <div class="stat"><div class="k">Profit factor</div><div class="v ${mo.w+mo.l?(mo.pf>1?'pos':mo.pf<1?'neg':''):'zero'}">${mo.w+mo.l?pfStr(mo.pf):'–'}</div></div>
+      <div class="stat"><div class="k">Win trades</div><div class="v ${mo.w?'pos':'zero'}">${mo.w}</div></div>
+      <div class="stat"><div class="k">Loss trades</div><div class="v ${mo.l?'neg':'zero'}">${mo.l}</div></div>
+      <div class="stat"><div class="k">Best day</div><div class="v ${mo.best?cls(mo.best.v):'zero'}">${mo.best?money(mo.best.v):'–'}</div><div class="s">${mo.best?fmtD(mo.best.d):''}</div></div>
+      <div class="stat"><div class="k">Worst day</div><div class="v ${mo.worst?cls(mo.worst.v):'zero'}">${mo.worst?money(mo.worst.v):'–'}</div><div class="s">${mo.worst?fmtD(mo.worst.d):''}</div></div>
+    </div>
+  </div>
   ${goalCard().replace('class="card d-new','class="card a-goal')}
   ${capCard()}
   ${disciplineCard('analytics')}
@@ -3012,9 +3017,9 @@ function preMarketCard(){
   const pill=ntd?'<span class="pill rvg">No Trade Day</span>':ok?'<span class="pill bk">Green Signal</span>':`<span class="pill">${done.length}/${items.length} Ready</span>`;
   let body='';
   if(ntd){
-    body=`<div class="k">Marked as No Trade Day${ntd.reason&&ntd.reason!=='No Trade Day'?' ('+esc(ntd.reason)+')':''}. Protecting capital is also a win.</div>`;
+    body=ntd.reason&&ntd.reason!=='No Trade Day'?`<div class="k">${esc(ntd.reason)}</div>`:'';
   }else if(ok&&!S.pmOpen){
-    body=`<div class="row-between" style="margin:0"><span class="k pos">All ${items.length} checks passed — ready to trade with discipline.</span><button class="textbtn" data-act="pm-open">Review</button></div>`;
+    body=`<div class="row-between" style="margin:0"><span></span><button class="textbtn" data-act="pm-open">Review</button></div>`;
   }else{
     body=`<div class="pm-l">${items.map((tx,i)=>{const on=done.includes(i);return `<button class="pm-i ${on?'on':''}" data-act="pm-tog" data-i="${i}"><span class="pm-c">${on?I('check',13):''}</span><span>${esc(tx)}</span></button>`}).join('')}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${ok?`<button class="btn ghost small" data-act="pm-open">Hide list</button>`:''}<button class="btn small ntd-btn" data-act="ntd-open" data-date="${td}">${I('shield',15)}Skip Today (No Trade Day)</button></div>`;
