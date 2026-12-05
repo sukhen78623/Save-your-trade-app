@@ -620,6 +620,14 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 .rangebtn svg.ic{color:var(--green)}
 .a-range{margin-bottom:12px}
 .rb-note{color:var(--muted);font-size:12px;margin-top:12px;line-height:1.55}
+.acts{display:flex;flex-direction:column;gap:6px;flex:none}
+.rp-chart{width:100%;margin:2px 0 4px}
+.rp-time{text-align:center;margin:2px 0 6px}
+.rp-seek{width:100%;accent-color:var(--green);margin:0 0 10px}
+.rp-ctl{display:flex;align-items:center;justify-content:center;gap:10px}
+.rp-b{width:44px;height:44px;border-radius:var(--r2);border:1px solid var(--line);background:var(--bg);color:var(--text);display:grid;place-items:center;font-size:13px;font-weight:600}
+.rp-b.main{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#5d9d67 0%,#45834f 100%);border-color:#43804d;color:#fff}
+.rp-b.sp{color:var(--green-d)}
 .qa-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .qa-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;padding:10px 8px;border-radius:var(--r2);border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:500;text-align:center}
 .qa-b svg{color:var(--green-d)}
@@ -880,6 +888,8 @@ const ICONS={
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/>',
   phone:'<path d="M5 4h4l1.8 4.5-2.3 1.5a11 11 0 0 0 5.5 5.5l1.5-2.3L20 15v4a1.5 1.5 0 0 1-1.6 1.5A15.5 15.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/>',
   logout:'<path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M15 8l4 4-4 4M19 12H9"/>',
+  play:'<path d="M7 4.8v14.4a.8.8 0 0 0 1.2.7l11.6-7.2a.8.8 0 0 0 0-1.4L8.2 4.1A.8.8 0 0 0 7 4.8z"/>',
+  pause:'<rect x="6.5" y="4.5" width="4" height="15" rx="1.2"/><rect x="13.5" y="4.5" width="4" height="15" rx="1.2"/>',
   pencil:'<path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>',
   chev:'<path d="m9 6 6 6-6 6"/>',
   back:'<path d="m15 6-6 6 6 6"/>',
@@ -2097,7 +2107,7 @@ function tradeRow(t,withEdit=true){
       ${flagNote(t)}${journaled?`<div class="tag">Journal added</div>`:''}
     </div>
     <div class="tr"><div class="amt ${cls(p)}">${money(p)}</div><div class="sub">${p>0?'Profit':p<0?'Loss':'No gain, no loss'}</div></div>
-    ${withEdit?`<button class="editb" data-act="edit" data-id="${t.id}" aria-label="Edit trade">${I('pencil',20)}</button>`:''}
+    ${withEdit?`<div class="acts"><button class="editb" data-act="replay" data-id="${t.id}" aria-label="Replay trade">${I('play',18)}</button><button class="editb" data-act="edit" data-id="${t.id}" aria-label="Edit trade">${I('pencil',20)}</button></div>`:''}
   </div>`;
 }
 
@@ -3373,6 +3383,124 @@ function settingsPage(){
 }
 
 
+/* ===== Trade replay: review one of your own trades on the chart ===== */
+const RP={cache:{},timer:null};
+function rpTrade(){return S.trades.find(t=>t.id===S.replayId)}
+function rpMin(hhmm){const m=/^(\d{1,2}):(\d{2})/.exec(String(hhmm||''));return m?(+m[1])*60+(+m[2]):null}
+function rpFmt(min){return String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0')}
+function rpCandleMin(ts){const d=new Date((ts+19800)*1000);return d.getUTCHours()*60+d.getUTCMinutes()}
+function rpStop(){clearInterval(RP.timer);RP.timer=null;const t=rpTrade(),R=t&&RP.cache[t.id];if(R)R.playing=false}
+async function rpLoad(t){
+  const em=rpMin(t.time);
+  if(em==null){RP.cache[t.id]={status:'notime'};return}
+  RP.cache[t.id]={status:'loading'};
+  try{
+    const from=Math.max(555,em-30),to=Math.min(930,em+90);
+    const r=await sb.functions.invoke('trade-candles',{body:{scrip:t.scripName,date:t.date,from:rpFmt(from),to:rpFmt(to),broker:t.broker||''}});
+    const c=r&&r.data&&Array.isArray(r.data.candles)?r.data.candles:null;
+    if(r.error||!c||!c.length)RP.cache[t.id]={status:'nodata'};
+    else{
+      const ei=Math.max(0,c.findIndex(k=>rpCandleMin(k[0])>=em));
+      RP.cache[t.id]={status:'ready',c,ei,i:Math.max(0,ei-10),playing:false,speed:1};
+    }
+  }catch(e){RP.cache[t.id]={status:'nodata'}}
+  if(S.sub==='replay'&&S.replayId===t.id)render();
+}
+function rpDraw(){
+  const t=rpTrade(),R=t&&RP.cache[t.id],el=document.getElementById('rpchart');
+  if(!R||R.status!=='ready'||!el){rpStop();return}
+  const c=R.c,n=c.length,N=60,W=340,H=230,L=6,RT=48,T=10,B=22,pw=W-L-RT,ph=H-T-B;
+  let lo=Math.min(...c.map(k=>k[3]),t.entry,t.exit),hi=Math.max(...c.map(k=>k[2]),t.entry,t.exit);
+  const span=(hi-lo)||1,near=v=>v>=lo-span*.5&&v<=hi+span*.5;
+  const slOk=t.sl!==''&&near(+t.sl),tgOk=t.target!==''&&near(+t.target);
+  if(slOk){lo=Math.min(lo,+t.sl);hi=Math.max(hi,+t.sl)}
+  if(tgOk){lo=Math.min(lo,+t.target);hi=Math.max(hi,+t.target)}
+  const pad=(hi-lo)*.06||1;lo-=pad;hi+=pad;
+  const st=Math.max(0,R.i-(N-1));
+  const y=v=>T+(hi-v)/(hi-lo)*ph,x=j=>L+(j-st+.5)/N*pw,bw=Math.max(2,pw/N*.62);
+  let s='';
+  for(let k=0;k<4;k++){const v=lo+(hi-lo)*k/3;s+=`<line x1="${L}" x2="${W-RT}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${W-RT+4}" y="${y(v)+3}" font-size="9" fill="var(--muted)">${v.toFixed(1)}</text>`}
+  const lvl=(v,col,lab,dash,dy)=>`<line x1="${L}" x2="${W-RT}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="1.2" stroke-dasharray="${dash}"/><text x="${W-RT+4}" y="${y(v)+dy}" font-size="9" font-weight="600" fill="${col}">${lab}</text>`;
+  s+=lvl(t.entry,'var(--text)','Entry','5 3',-2)+lvl(t.exit,'var(--muted)','Exit','2 3',9);
+  if(slOk)s+=lvl(+t.sl,'var(--red)','SL','4 3',-2);
+  if(tgOk)s+=lvl(+t.target,'var(--green)','Target','4 3',-2);
+  for(let j=st;j<=R.i;j++){
+    const k=c[j],up=k[4]>=k[1],col=up?'var(--green)':'var(--red)';
+    s+=`<line x1="${x(j)}" x2="${x(j)}" y1="${y(k[2])}" y2="${y(k[3])}" stroke="${col}" stroke-width="1.2"/><rect x="${x(j)-bw/2}" y="${y(Math.max(k[1],k[4]))}" width="${bw}" height="${Math.max(1,Math.abs(y(k[1])-y(k[4])))}" fill="${col}" rx="1"/>`;
+  }
+  if(R.i>=R.ei&&R.ei>=st){
+    const ex=x(R.ei),buy=t.side==='buy',ey=buy?y(c[R.ei][3])+9:y(c[R.ei][2])-9;
+    s+=`<path d="${buy?`M${ex} ${ey-6}l5 9h-10z`:`M${ex} ${ey+6}l5 -9h-10z`}" fill="${buy?'var(--green)':'var(--red)'}" stroke="var(--surface)" stroke-width="1"/>`;
+  }
+  const lab=(j,anc)=>`<text x="${x(j)}" y="${H-6}" font-size="9" text-anchor="${anc}" fill="var(--muted)">${rpFmt(rpCandleMin(c[j][0]))}</text>`;
+  s+=lab(st,'start');if(R.i-st>20)s+=lab(Math.floor((st+R.i)/2),'middle');if(R.i>st)s+=lab(R.i,'end');
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Trade replay chart">${s}</svg>`;
+  const cur=c[R.i],tl=document.getElementById('rptime'),pb=document.getElementById('rpplay'),sl=document.getElementById('rpseek'),sp=document.getElementById('rpspeed');
+  if(tl)tl.textContent=`${rpFmt(rpCandleMin(cur[0]))} · Close ${(+cur[4]).toFixed(2)}`;
+  if(pb)pb.innerHTML=I(R.playing?'pause':'play',22);
+  if(sl)sl.value=R.i;
+  if(sp)sp.textContent=R.speed+'x';
+}
+function rpStart(R){
+  clearInterval(RP.timer);R.playing=true;
+  RP.timer=setInterval(()=>{R.i++;if(R.i>=R.c.length-1){R.i=R.c.length-1;rpStop()}rpDraw()},500/R.speed);
+}
+function rpCtl(a){
+  const t=rpTrade(),R=t&&RP.cache[t.id];if(!R||R.status!=='ready')return;
+  const n=R.c.length;
+  if(a==='play'){if(R.playing)rpStop();else{if(R.i>=n-1)R.i=Math.max(0,R.ei-10);rpStart(R)}}
+  else if(a==='next'){rpStop();R.i=Math.min(n-1,R.i+1)}
+  else if(a==='prev'){rpStop();R.i=Math.max(0,R.i-1)}
+  else if(a==='reset'){rpStop();R.i=Math.max(0,R.ei-10)}
+  else if(a==='speed'){R.speed=R.speed===1?2:R.speed===2?5:1;if(R.playing)rpStart(R)}
+  rpDraw();
+}
+function rpSeek(v){const t=rpTrade(),R=t&&RP.cache[t.id];if(!R||R.status!=='ready')return;rpStop();R.i=Math.max(0,Math.min(R.c.length-1,+v||0));rpDraw()}
+function replayPage(){
+  const t=rpTrade();
+  if(!t)return `<div class="screen"><div class="grow">${bar('Trade replay')}<div class="card"><div class="k">This trade could not be found.</div></div></div>${foot()}</div>`;
+  if(!RP.cache[t.id])rpLoad(t);
+  const R=RP.cache[t.id]||{status:'loading'},p=pnl(t),sgn=t.side==='buy'?1:-1,pts=(t.exit-t.entry)*sgn;
+  const hasSl=t.sl!==''&&+t.sl>0&&+t.sl!==+t.entry,risk=hasSl?Math.abs(t.entry-t.sl):0;
+  const E=effFlags(t),br=flagMap().br[t.id]||[];
+  const dsc=(ic,lb,on)=>`<div class="it ${on?'bad':'good'}">${I(ic,22)}<span class="k">${lb}</span><b class="${on?'neg':'pos'}">${on?'Yes':'No'}</b></div>`;
+  let chart;
+  if(R.status==='ready')chart=`<div id="rpchart" class="rp-chart"></div>
+    <div class="rp-time k" id="rptime"></div>
+    <input type="range" id="rpseek" class="rp-seek" min="0" max="${R.c.length-1}" value="${R.i}" data-rp="seek" aria-label="Seek">
+    <div class="rp-ctl">
+      <button class="rp-b" data-act="rp-reset" aria-label="Restart">${I('repeat',20)}</button>
+      <button class="rp-b" data-act="rp-prev" aria-label="Back one candle">${I('back',20)}</button>
+      <button class="rp-b main" id="rpplay" data-act="rp-play" aria-label="Play or pause"></button>
+      <button class="rp-b" data-act="rp-next" aria-label="Forward one candle">${I('chev',20)}</button>
+      <button class="rp-b sp" id="rpspeed" data-act="rp-speed" aria-label="Speed">1x</button>
+    </div>
+    <div class="k" style="margin-top:8px">1-minute candles. Replay starts a few candles before your entry.</div>`;
+  else chart=`<div class="empty">${R.status==='loading'?'Loading chart…':R.status==='notime'?'This trade has no entry time, so it can’t be placed on a chart.':'Chart data isn’t available for this trade yet.'}</div>`;
+  if(R.status==='ready')setTimeout(rpDraw,0);
+  return `<div class="screen"><div class="grow">${bar('Trade replay')}
+  <div class="card">
+    <div class="d" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b style="flex:0 0 100%">${esc(t.scripName||'—')}</b><span class="pill">${cap(t.side)}</span>${brokerLabel(t.broker)?`<span class="pill bk">${esc(brokerLabel(t.broker))}</span>`:''}${t.source==='manual'?`<span class="pill mn">Manual</span>`:''}</div>
+    <div class="amt ${cls(p)}" style="font-size:22px;font-weight:600;margin:10px 0 2px">${money(p)}</div>
+    <div class="k">${fmtD(t.date)} · ${pts>=0?'+':''}${num(pts)} points · Qty ${num(t.qty)}${hasSl?` · ${(pts/risk).toFixed(2)}R vs planned SL`:''}</div>
+    <div class="stats" style="margin-top:12px">
+      <div class="stat"><div class="k">Entry</div><div class="v">${num(t.entry)}</div><div class="s">${esc(String(t.time||'—').slice(0,5))}</div></div>
+      <div class="stat"><div class="k">Exit</div><div class="v">${num(t.exit)}</div><div class="s">Time not saved</div></div>
+      <div class="stat"><div class="k">Hold time</div><div class="v zero">–</div><div class="s">Needs exit time</div></div>
+      <div class="stat"><div class="k">Planned SL / Target</div><div class="v">${t.sl!==''?num(t.sl):'–'} / ${t.target!==''?num(t.target):'–'}</div></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-h"><h2>${I('trend',22)}Chart</h2></div>${chart}</div>
+  <div class="card"><div class="card-h"><h2>${I('shield',22)}Trading behaviour</h2></div>
+    <div class="disc">
+      ${dsc('flag','Rule break',E.ruleBreak)}${dsc('clock','Anticipation',E.anticipation)}${dsc('flame','Revenge trade',E.revenge)}${dsc('repeat','Over trading',E.overTrading)}${dsc('check','Discipline broken',E.notMaintained)}
+    </div>
+    ${br.length?`<div class="rb-note" style="color:var(--red-d)">${br.map(esc).join('<br>')}</div>`:''}
+    ${t.mistake?`<div class="k" style="margin-top:10px">Mistake noted: <b>${esc(t.mistake)}</b></div>`:''}
+  </div>
+  </div>${foot()}</div>`;
+}
+
 function quickActionsCard(){
   return `<div class="card d-new"><div class="card-h"><h2>${I('plus',22)}Quick actions</h2></div>
   <div class="qa-g">
@@ -3686,6 +3814,7 @@ function subView(){
     case 'rules':return rulesPage();
     case 'goal':return goalPage();
     case 'pm':return pmPage();
+    case 'replay':return replayPage();
     case 'cap':return capPage();
   }
   return '';
@@ -4565,6 +4694,12 @@ function act(a,el){
     case 'goal-ask':return goalAsk();
     case 'goal-lock':return goalLock();
     case 'goal-new':return goalNew();
+    case 'replay':return go(()=>{rpStop();S.replayId=+el.dataset.id;S.sub='replay';S.subFrom='main'});
+    case 'rp-play':return rpCtl('play');
+    case 'rp-prev':return rpCtl('prev');
+    case 'rp-next':return rpCtl('next');
+    case 'rp-reset':return rpCtl('reset');
+    case 'rp-speed':return rpCtl('speed');
     case 'sub-pm':return go(()=>{S.pmAdd='';S.sub='pm'});
     case 'pm-open':S.pmOpen=!S.pmOpen;return render();
     case 'pm-tog':{const pm=pmGet(),td=today(),i=+el.dataset.i,d={...(pm.done||{})},arr=[...(d[td]||[])];const ix=arr.indexOf(i);if(ix>-1)arr.splice(ix,1);else arr.push(i);d[td]=arr;stSave('pm',{...pm,done:d});return render()}
@@ -4598,6 +4733,7 @@ function onField(e){
   if(t.dataset.gd){S.gdraft=S.gdraft||{dur:'week'};S.gdraft[t.dataset.gd]=t.value}
   if(t.dataset.ge){S.gedit=S.gedit||{};S.gedit[t.dataset.ge]=t.value}
   if(t.dataset.pm==='add')S.pmAdd=t.value;
+  if(t.dataset.rp==='seek')rpSeek(t.value);
   if(t.dataset.cp){S.cpDraft=S.cpDraft||{};S.cpDraft[t.dataset.cp]=t.value}
 }
 document.addEventListener('input',onField);
