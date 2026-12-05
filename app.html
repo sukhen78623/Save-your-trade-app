@@ -273,6 +273,10 @@ h1,h2,h3{letter-spacing:-.01em}
 .pager{display:flex;align-items:center;justify-content:space-between;margin:4px 0 14px}
 .pager button:disabled{opacity:.4;cursor:default}
 
+.pt-ch{margin:10px 0}
+.pt-chs{display:flex;gap:6px;overflow-x:auto;margin:6px 0;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.pt-chs .rp-tfb{flex:none}
+.pt-chslot{width:100%;min-height:320px;border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;background:var(--surface);touch-action:none}
 .bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:var(--nav-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:20}
 .bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:11px;font-weight:500;padding:2px 0}
 .bnav button .ico{width:48px;height:28px;border-radius:var(--r2);display:grid;place-items:center}
@@ -3724,11 +3728,12 @@ function ptPaintOrder(){
     de.innerHTML=h;
   }
   const lots=Math.floor(+P.qty)||0,units=lots*(F.lot||1),px=P.otype==='LIMIT'?(+P.lim||0):ltp;
+  ptChartLive(ltp);
   set('ptmrg',px&&units?`Needs ₹${pf(px*units)} · Available ₹${pf(d.bal)}`:`Available ₹${pf(d.bal)}`);
 }
 function ptOrderPage(){
   const P=ptS(),F=P.found,d=ptGet(),opt=P.kind==='opt';
-  setTimeout(()=>{ptStart();ptPaintOrder()},0);
+  setTimeout(()=>{ptStart();ptPaintOrder();ptChartMount()},0);
   const seg=(act,v,cur,l,c)=>`<button class="pt-seg${cur===v?' on '+(c||''):''}" data-act="${act}" data-v="${v}">${l}</button>`;
   const exps=opt?ptExpiries(P.und):[];
   const find=opt?`<div class="pt-s">${seg('pt-und','NIFTY',P.und,'Nifty')}${seg('pt-und','BANKNIFTY',P.und,'Bank Nifty')}</div>
@@ -3741,6 +3746,7 @@ function ptOrderPage(){
   const tk=F?`<div class="card rp-sum" id="ptticket" style="margin-top:10px">
       <div class="rp-h"><b>${esc(F.sym)}</b><span class="amt" id="ptltp">–</span></div>
       <div class="rp-m"><span>${F.exch==='NFO'?`Lot size ${lot}`:'Equity'}</span></div>
+      ${ptChartHtml()}
       <div id="ptdepth" class="pt-depth"></div>
       <div class="pt-s" style="margin-top:10px">${seg('pt-side','buy',P.side,'Buy','buy')}${seg('pt-side','sell',P.side,'Sell','sell')}</div>
       <div class="pt-s">${seg('pt-otype','MARKET',P.otype,'Market')}${seg('pt-otype','LIMIT',P.otype,'Limit')}</div>
@@ -3780,6 +3786,101 @@ async function ptFind(){
   }catch(e){toast('Could not reach the price service')}
   P.finding=false;render();
   if(P.found)ptTick();
+}
+/* ---- chart (KLineChart, free & open source, Apache-2.0): previous candles, drawing tools, indicators ---- */
+const PC={host:null,chart:null,key:'',sym:'',tf:'FIVE_MINUTE',inds:{},data:{},last:null};
+const PC_TF=[['ONE_MINUTE','1m',60],['FIVE_MINUTE','5m',300],['FIFTEEN_MINUTE','15m',900],['ONE_HOUR','1h',3600],['ONE_DAY','1D',86400]];
+const PC_IND=[['MA','MA',1],['EMA','EMA',1],['BOLL','BB',1],['VOL','Vol',0],['RSI','RSI',0],['MACD','MACD',0]];
+const PC_DRAW=[['segment','Trend'],['rayLine','Ray'],['horizontalStraightLine','H-line'],['verticalStraightLine','V-line'],['parallelStraightLine','Channel'],['fibonacciLine','Fib']];
+let KL_P=null;
+function klLoad(){
+  if(window.klinecharts)return Promise.resolve(true);
+  if(KL_P)return KL_P;
+  KL_P=(async()=>{
+    for(const v of ['9.8.10','9.6.0']){
+      const ok=await new Promise(res=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/klinecharts@'+v+'/dist/umd/klinecharts.min.js';s.onload=()=>res(!!window.klinecharts);s.onerror=()=>{s.remove();res(false)};document.head.appendChild(s)});
+      if(ok)return true;
+    }
+    KL_P=null;return false;
+  })();
+  return KL_P;
+}
+const ptDay=ms=>new Date(ms+19800000).toISOString().slice(0,10);
+function ptChMsg(t){const e=document.getElementById('ptchmsg');if(e)e.textContent=t||''}
+function ptChartHtml(){
+  const b=(act,v,l,on)=>`<button class="rp-tfb${on?' on':''}" data-act="${act}" data-v="${v}">${l}</button>`;
+  return `<div class="pt-ch">
+    <div class="pt-chs">${PC_TF.map(x=>b('pt-tf',x[0],x[1],PC.tf===x[0])).join('')}</div>
+    <div class="pt-chs">${PC_IND.map(x=>b('pt-ind',x[0],x[1],!!PC.inds[x[0]])).join('')}</div>
+    <div class="pt-chs">${PC_DRAW.map(x=>b('pt-draw',x[0],x[1],false)).join('')}<button class="rp-tfb" data-act="pt-clr">Clear</button></div>
+    <div id="ptchslot" class="pt-chslot"></div><div class="k" id="ptchmsg" style="margin-top:4px"></div></div>`;
+}
+function ptChartStyle(){
+  const cs=getComputedStyle(document.documentElement),g=n=>(cs.getPropertyValue(n)||'').trim(),line=g('--line')||'#e5e7e5',mu=g('--muted')||'#7a857b',UP='#089981',DN='#F23645';
+  try{PC.chart.setStyles({
+    grid:{horizontal:{color:line},vertical:{color:line}},
+    candle:{bar:{upColor:UP,downColor:DN,upBorderColor:UP,downBorderColor:DN,upWickColor:UP,downWickColor:DN},priceMark:{last:{upColor:UP,downColor:DN}},tooltip:{text:{color:mu}}},
+    xAxis:{axisLine:{color:line},tickLine:{color:line},tickText:{color:mu}},
+    yAxis:{axisLine:{color:line},tickLine:{color:line},tickText:{color:mu}},
+    separator:{color:line}
+  })}catch(e){}
+}
+async function ptChartMount(){
+  const F=ptS().found;if(!F||!document.getElementById('ptchslot'))return;
+  const ok=await klLoad(),slot=document.getElementById('ptchslot');
+  if(!slot)return;
+  if(!ok){ptChMsg('Chart could not load. Check your internet and reopen this screen.');return}
+  if(!PC.host){PC.host=document.createElement('div');PC.host.style.cssText='width:100%;height:320px'}
+  slot.appendChild(PC.host);
+  if(!PC.chart){
+    PC.chart=klinecharts.init(PC.host);ptChartStyle();
+    try{PC.chart.setTimezone('Asia/Kolkata')}catch(e){}
+  }
+  try{PC.chart.resize()}catch(e){}
+  ptChartLoad();
+}
+async function ptChartLoad(){
+  const F=ptS().found,ch=PC.chart;if(!F||!ch)return;
+  const sym=F.exch+':'+F.token,key=sym+':'+PC.tf;
+  if(PC.key===key)return;
+  PC.key=key;PC.last=null;ptChMsg('Loading chart…');
+  let c=PC.data[key];
+  if(!c||Date.now()-c.at>60000){
+    c={at:Date.now(),a:[]};
+    try{
+      const r=await sb.functions.invoke('trade-candles',{body:{mode:'chart',exchange:F.exch,token:F.token,interval:PC.tf}});
+      const a=r&&r.data&&r.data.candles;if(Array.isArray(a)&&a.length){c.a=a;PC.data[key]=c}
+    }catch(e){}
+  }
+  if(PC.key!==key)return;
+  if(PC.sym!==sym){try{ch.removeOverlay()}catch(e){}PC.sym=sym}
+  const list=c.a.map(x=>({timestamp:x[0]*1000,open:+x[1],high:+x[2],low:+x[3],close:+x[4],volume:+x[5]||0}));
+  ch.applyNewData(list);
+  PC.last=list.length?list[list.length-1]:null;
+  if(!list.length)PC.key='';
+  ptChMsg(list.length?'':'No chart data for this contract yet');
+}
+function ptChartLive(ltp){
+  const ch=PC.chart,L=PC.last;if(!ch||!L||!(ltp>0)||!ptMarket())return;
+  const tf=PC_TF.find(x=>x[0]===PC.tf)[2]*1000,now=Date.now();let b;
+  if(PC.tf==='ONE_DAY'){if(ptDay(now)!==ptDay(L.timestamp))return;b={...L,high:Math.max(L.high,ltp),low:Math.min(L.low,ltp),close:ltp}}
+  else if(now<L.timestamp+tf)b={...L,high:Math.max(L.high,ltp),low:Math.min(L.low,ltp),close:ltp};
+  else b={timestamp:L.timestamp+Math.floor((now-L.timestamp)/tf)*tf,open:ltp,high:ltp,low:ltp,close:ltp,volume:0};
+  PC.last=b;try{ch.updateData(b)}catch(e){}
+}
+function ptChartAct(a,v,el){
+  const ch=PC.chart;
+  if(a==='tf'){PC.tf=v;document.querySelectorAll('[data-act="pt-tf"]').forEach(x=>x.classList.toggle('on',x.dataset.v===v));ptChartLoad();return}
+  if(!ch)return toast('Chart is still loading');
+  try{
+    if(a==='ind'){
+      const on=PC.inds[v],main=PC_IND.find(x=>x[0]===v)[2];
+      if(on){ch.removeIndicator(on,v);delete PC.inds[v]}
+      else{const pane=main?'candle_pane':ch.createIndicator(v,false,{height:80});if(main)ch.createIndicator(v,true,{id:'candle_pane'});PC.inds[v]=pane}
+      el.classList.toggle('on',!on);
+    }else if(a==='draw'){ch.createOverlay(v);toast('Tap on the chart to place the points')}
+    else if(a==='clr')ch.removeOverlay();
+  }catch(e){toast('Could not do that on the chart')}
 }
 function ptPlace(){
   const P=ptS(),F=P.found;if(!F)return toast('Find a contract first');
@@ -5024,6 +5125,10 @@ function act(a,el){
     case 'pt-side':ptS().side=el.dataset.v;return render();
     case 'pt-otype':ptS().otype=el.dataset.v;return render();
     case 'pt-find':return ptFind();
+    case 'pt-tf':return ptChartAct('tf',el.dataset.v,el);
+    case 'pt-ind':return ptChartAct('ind',el.dataset.v,el);
+    case 'pt-draw':return ptChartAct('draw',el.dataset.v,el);
+    case 'pt-clr':return ptChartAct('clr','',el);
     case 'pt-place':return ptPlace();
     case 'pt-exit':{const d=ptGet(),p=d.pos.find(x=>String(x.id)===el.dataset.id);if(!p)return;const q=PQ.q[ptKey(p)];if(!(q&&+q.ltp>0))return toast('Live price is not available yet');ptClose(d,p,p.qty,+q.ltp,'Closed',Date.now());ptSave(d);render();return toast('Position closed at '+pf(q.ltp))}
     case 'pt-cancel':{const d=ptGet(),o=d.ord.find(x=>String(x.id)===el.dataset.id);if(o&&o.status==='OPEN'){o.status='CANCELLED';ptSave(d);render()}return}
