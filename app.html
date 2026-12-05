@@ -616,8 +616,6 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 .pill.lmt{color:var(--on-red);background:var(--red);border-color:var(--red-d)}
 .pill.rvg{color:#9a6b00;background:rgba(217,164,65,.16);border-color:rgba(217,164,65,.45)}
 .dash>.d-new{grid-column:1/-1}
-.rangebtn{display:inline-flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:7px 11px;font-size:12px;font-weight:500;box-shadow:var(--shadow)}
-.rangebtn svg.ic{color:var(--green)}
 .a-range{margin-bottom:12px}
 .rb-note{color:var(--muted);font-size:12px;margin-top:12px;line-height:1.55}
 .acts{display:flex;flex-direction:column;gap:6px;flex:none}
@@ -774,6 +772,14 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 .d-discscore .stat .v{margin:0;font-size:13px}
 .d-discscore>.k:last-child{margin-top:6px!important;font-size:10.5px;line-height:1.35}
 @media (min-width:768px){.a-glance .stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pm-card{padding:9px 10px}
+.pm-card .card-h{margin-bottom:5px}
+.pm-card .pm-l{gap:0;margin:0 0 5px}
+.pm-card .pm-i{padding:3px 2px;gap:8px;border:0;background:none;font-size:12px;line-height:1.3;min-height:26px}
+.pm-card .pm-i .pm-c{width:15px;height:15px;border-radius:4px}
+.pm-card .btn.small{min-height:28px;padding:3px 9px;font-size:11px;width:auto;display:inline-flex;align-items:center;gap:5px}
+.pm-card .row-between{justify-content:flex-end}
+.pm-card .row-between{margin:0}
 </style>
 </head>
 <body>
@@ -2276,35 +2282,6 @@ function chartTip(x,y,label,W,L,R,T){
   return `<g class="chart-tip"><rect x="${bx}" y="${by}" width="${w}" height="${h}" rx="6" fill="var(--surface2)" stroke="var(--line)"/>
     <text x="${bx+w/2}" y="${by+15}" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="600" font-family="Roboto,sans-serif">${label}</text></g>`;
 }
-function netChart(){
-  const st=stats(S.trades.filter(t=>inR('analytics',t)));const ks=Object.keys(st.days).sort();
-  if(!ks.length)return `<div class="empty">${emptyMsg()}</div>`;
-  let run=0;const vals=ks.map(k=>run+=st.days[k]);
-  const W=curBp==='d'?720:curBp==='t'?420:340,H=200,L=10,R=10,T=14,B=30;
-  const mn=Math.min(0,...vals),mx=Math.max(0,...vals),span=(mx-mn)||1;
-  const X=i=>ks.length===1?W/2:L+i*(W-L-R)/(ks.length-1);
-  const Y=v=>T+(mx-v)*(H-T-B)/span;
-  const pts=vals.map((v,i)=>[X(i),Y(v)]);
-  const col=vals[vals.length-1]>=0?'var(--green)':'var(--red)';
-  const y0=Y(0);
-  const line=smooth(pts);
-  const area=line?`${line} L${pts[pts.length-1][0]},${y0} L${pts[0][0]},${y0} Z`:'';
-  S.chartSel=S.chartSel||{};const sel=S.chartSel.net;
-  const hit=pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="2.5" fill="${vals[i]>=0?'var(--green)':'var(--red)'}" fill-opacity=".85" class="chart-dot" style="animation-delay:${i*25}ms"/><circle cx="${x}" cy="${y}" r="9" fill="transparent" style="cursor:pointer" data-act="chart-pt" data-cid="net" data-idx="${i}"><title>${fmtD(ks[i])}: ${money(st.days[ks[i]])}</title></circle>`).join('');
-  const tip=sel!=null&&pts[sel]?(()=>{const [x,y]=pts[sel];return `<circle cx="${x}" cy="${y}" r="6" fill="var(--surface)" stroke="${col}" stroke-width="2" class="chart-sel"/>${chartTip(x,y,`${fmtD(ks[sel])}: ${money(st.days[ks[sel]])}`,W,L,R,T)}`})():'';
-  return `<div class="k">Gross P&amp;L over time</div>
-  <div class="mid ${cls(run)}" style="margin-bottom:8px">${money(run)}</div>
-  <div class="chartwrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gross P&amp;L curve">
-    <defs><clipPath id="netClipUp"><rect x="0" y="0" width="${W}" height="${y0}"/></clipPath><clipPath id="netClipDn"><rect x="0" y="${y0}" width="${W}" height="${H-y0}"/></clipPath></defs>
-    <line x1="${L}" x2="${W-R}" y1="${y0}" y2="${y0}" stroke="var(--grey)" stroke-opacity=".45" stroke-dasharray="4 5"/>
-    ${area?`<path d="${area}" fill="var(--green)" fill-opacity=".14" clip-path="url(#netClipUp)"/><path d="${area}" fill="var(--red)" fill-opacity=".14" clip-path="url(#netClipDn)"/>`:''}
-    ${line?`<path d="${line}" fill="none" stroke="var(--green)" stroke-width="2.6" stroke-linecap="round" clip-path="url(#netClipUp)"/><path d="${line}" fill="none" stroke="var(--red)" stroke-width="2.6" stroke-linecap="round" clip-path="url(#netClipDn)"/>`:''}
-    ${hit}
-    ${tip}
-    <text x="${L}" y="${H-8}" fill="var(--muted)" font-size="13" font-family="Roboto,sans-serif">${fmtD(ks[0])}</text>
-    <text x="${W-R}" y="${H-8}" fill="var(--muted)" font-size="13" font-family="Roboto,sans-serif" text-anchor="end">${fmtD(ks[ks.length-1])}</text>
-  </svg></div>`;
-}
 function curveChart(daysObj,height){
   const ks=Object.keys(daysObj||{}).sort();
   if(!ks.length)return '';
@@ -3022,9 +2999,9 @@ function preMarketCard(){
     body=`<div class="row-between" style="margin:0"><span></span><button class="textbtn" data-act="pm-open">Review</button></div>`;
   }else{
     body=`<div class="pm-l">${items.map((tx,i)=>{const on=done.includes(i);return `<button class="pm-i ${on?'on':''}" data-act="pm-tog" data-i="${i}"><span class="pm-c">${on?I('check',13):''}</span><span>${esc(tx)}</span></button>`}).join('')}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${ok?`<button class="btn ghost small" data-act="pm-open">Hide list</button>`:''}<button class="btn small ntd-btn" data-act="ntd-open" data-date="${td}">${I('shield',15)}Skip Today (No Trade Day)</button></div>`;
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${ok?`<button class="btn ghost small" data-act="pm-open">Hide list</button>`:''}<button class="btn small ntd-btn" data-act="ntd-open" data-date="${td}">${I('shield',13)}No Trade Day</button></div>`;
   }
-  return `<div class="card d-new"><div class="card-h"><h2>${I('check',20)}Pre-market checklist</h2><div style="display:flex;align-items:center;gap:8px">${pill}<button class="textbtn" data-act="sub-pm">Edit</button></div></div>${body}</div>`;
+  return `<div class="card d-new pm-card"><div class="card-h"><h2>${I('check',20)}Pre-market checklist</h2><div style="display:flex;align-items:center;gap:8px">${pill}<button class="textbtn" data-act="sub-pm">Edit</button></div></div>${body}</div>`;
 }
 function pmPage(){
   const items=pmGet().items||[];
@@ -3531,10 +3508,6 @@ function quickActionsCard(){
     <button class="qa-b" data-act="tab" data-tab="learn">${I('clock',22)}<span>My trade replay</span></button>
     <button class="qa-b" data-act="tab" data-tab="learn">${I('trend',22)}<span>Paper trading</span></button>
   </div></div>`;
-}
-function learnPreviewCard(){
-  return `<div class="card d-new"><div class="card-h"><h2>${I('navLearn',22)}Learn</h2><button class="textbtn" data-act="tab" data-tab="learn">Open${I('chev',18)}</button></div>
-  <div class="k">Read trading articles, review your own trades on the chart and practise with paper trading.</div></div>`;
 }
 function learnPage(){
   return `<div class="titlerow"><div class="title">Learn</div></div>
@@ -4671,7 +4644,6 @@ function act(a,el){
     case 'save-manual-trade':return saveManualTrade();
     case 'pg':S.tpage+=+el.dataset.d;return render(true);
     case 'atab':S.R.analytics.mode=el.dataset.v;return render();
-    case 'range-toggle':S.rangeOpen=!S.rangeOpen;return render();
     case 'mis-ai':return misAI();
     case 'mis-expand':S.misExpand=!S.misExpand;return render();
     case 'chart-pt':{S.chartSel=S.chartSel||{};const cid=el.dataset.cid,idx=+el.dataset.idx;S.chartSel[cid]=S.chartSel[cid]===idx?null:idx;return render()}
