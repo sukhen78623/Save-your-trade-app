@@ -627,8 +627,6 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 .rp-b.main{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#5d9d67 0%,#45834f 100%);border-color:#43804d;color:#fff}
 .rp-b.sp{color:var(--green-d)}
 .rp-tf{display:flex;gap:6px;margin:0 0 8px}
-.rp-fab{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:6px;height:44px;padding:0 18px 0 12px;border-radius:999px;font-size:13px;font-weight:600;color:#fff;background:linear-gradient(180deg,rgba(125,196,138,.95),rgba(59,128,73,.92));border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 16px rgba(69,131,79,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.rp-fab:active{transform:scale(.95)}
 .pt-row{display:flex;gap:8px;margin-top:8px}.pt-row>*{flex:1;min-width:0}
 .pt-row .btn{min-height:40px;font-size:13px}
 .pt-row .field{margin:0}
@@ -3514,7 +3512,7 @@ function rpCtl(a){
 function rpSeek(v){const t=rpTrade(),R=t&&RP.cache[t.id];if(!R||R.status!=='ready')return;rpStop();R.i=Math.max(0,Math.min(R.c.length-1,+v||0));rpDraw()}
 function replayPage(){
   const t=rpTrade();
-  if(!t)return `<div class="screen"><div class="grow">${bar('Trade replay')}<div class="card"><div class="k">This trade could not be found.</div></div></div>${foot()}</div>`;
+  if(!t)return `<div class="screen hasnav"><div class="grow">${bar('Trade replay')}<div class="card"><div class="k">This trade could not be found.</div></div></div>${foot()}</div>`;
   if(!RP.cache[t.id])rpLoad(t);
   const R=RP.cache[t.id]||{status:'loading'},p=pnl(t),sgn=t.side==='buy'?1:-1,pts=(t.exit-t.entry)*sgn;
   const hasSl=t.sl!==''&&+t.sl>0&&+t.sl!==+t.entry,risk=hasSl?Math.abs(t.entry-t.sl):0;
@@ -3535,7 +3533,7 @@ function replayPage(){
     <div class="k" id="rpnote" style="margin-top:8px">${R.tf}-minute candles. Replay starts a few candles before your entry.</div>`;
   else chart=`<div class="empty">${R.status==='loading'?'Loading chart…':R.status==='notime'?'This trade has no entry time, so it can’t be placed on a chart.':/\d(CE|PE)$/.test(String(t.scripName||'').toUpperCase().replace(/\s+/g,''))?'Chart data isn’t available for this option. Expired option contracts often have no chart data.':'Chart data isn’t available for this trade yet.'}</div>`;
   if(R.status==='ready')setTimeout(rpDraw,0);
-  return `<div class="screen"><div class="grow">${bar('Trade replay')}
+  return `<div class="screen hasnav"><div class="grow">${bar('Trade replay')}
   <div class="card rp-sum">
     <div class="rp-h"><b>${esc(t.scripName||'—')}</b><span class="amt ${cls(p)}">${money(p)}</span></div>
     <div class="rp-m"><span class="pill">${cap(t.side)}</span>${brokerLabel(t.broker)?`<span class="pill bk">${esc(brokerLabel(t.broker))}</span>`:''}${t.source==='manual'?`<span class="pill mn">Manual</span>`:''}<span>${fmtD(t.date)} · ${pts>=0?'+':''}${num(pts)} pts · Qty ${num(t.qty)}${hasSl?` · ${(pts/risk).toFixed(2)}R`:''}</span></div>
@@ -3554,16 +3552,16 @@ function replayPage(){
     ${br.length?`<div class="rb-note" style="color:var(--red-d)">${br.map(esc).join('<br>')}</div>`:''}
     ${t.mistake?`<div class="k" style="margin-top:10px">Mistake noted: <b>${esc(t.mistake)}</b></div>`:''}
   </div>
-  </div>${foot()}<div style="height:64px"></div><button class="rp-fab" data-act="back" aria-label="Back">${I('back',20)}<span>Back</span></button></div>`;
+  </div>${foot()}</div>`;
 }
 
 function rpPickPage(){
   const list=S.trades.filter(t=>t.scripName&&t.date&&t.time).slice().sort((a,b)=>(b.date+String(b.time)).localeCompare(a.date+String(a.time))).slice(0,60);
   const rows=list.map(t=>{const p=pnl(t);return `<button class="li" data-act="replay" data-from="pick" data-id="${t.id}"><span class="grow"><b>${esc(t.scripName)}</b><div class="k">${fmtD(t.date)} · ${esc(String(t.time).slice(0,5))} · ${cap(t.side)} · Qty ${num(t.qty)}</div></span><b class="${cls(p)}">${money(p)}</b></button>`}).join('');
-  return `<div class="screen"><div class="grow">${bar('My trade replay')}
+  return `<div class="screen hasnav"><div class="grow">${bar('My trade replay')}
   <div class="card"><div class="k">Pick one of your trades to review it on the chart. Works for equity, futures and options. Only trades with an entry time are listed.</div></div>
   <div class="list" style="margin-top:12px">${rows||`<div class="empty">No trades with an entry time yet</div>`}</div>
-  </div>${foot()}<div style="height:64px"></div><button class="rp-fab" data-act="back" aria-label="Back">${I('back',20)}<span>Back</span></button></div>`;
+  </div>${foot()}</div>`;
 }
 /* ===== Paper trading: virtual money, live prices, no real orders ===== */
 const PT_IDX={NIFTY:'99926000',BANKNIFTY:'99926009'},PT_STEP={NIFTY:50,BANKNIFTY:100};
@@ -3690,7 +3688,7 @@ function paperPage(){
   const hisH=d.hist.slice(0,60).map(h=>`<div class="li" style="cursor:default"><span class="grow"><b>${esc(h.disp)}</b><div class="k">${cap(h.side)} · Qty ${h.qty} · ${pf(h.entry)} → ${pf(h.exit)} · ${esc(h.why)} · ${ptTime(h.t1)}</div></span><b class="${cls(h.pnl)}">${money(h.pnl)}</b></div>`).join('');
   const tab=P.tab==='ord'?(ordH?`<div class="list">${ordH}</div>`:`<div class="empty">No orders yet</div>`):P.tab==='his'?(hisH?`<div class="list">${hisH}</div>`:`<div class="empty">No closed trades yet</div>`):(posH||`<div class="empty">No open positions. Tap New order to start.</div>`);
   const tb=(k,l)=>`<button class="rp-tfb${P.tab===k?' on':''}" data-act="pt-tab" data-v="${k}" style="min-width:84px">${l}</button>`;
-  return `<div class="screen"><div class="grow">${bar('Paper trading')}
+  return `<div class="screen hasnav"><div class="grow">${bar('Paper trading')}
   ${open?'':`<div class="card rp-sum"><div class="k">Market is closed (Mon–Fri, 9:15 to 3:30). Prices shown are the last close.</div></div>`}
   <div class="card rp-sum">
     <div class="k">Total virtual value</div>
@@ -3709,7 +3707,7 @@ function paperPage(){
   <div class="rp-tf" style="margin:2px 0 10px">${tb('pos','Positions ('+d.pos.length+')')}${tb('ord','Orders')}${tb('his','History')}</div>
   ${tab}
   <div class="k" style="margin:12px 2px">Practice only. No real orders are sent. Limit orders, stop loss and target are checked only while this screen is open.</div>
-  </div>${foot()}<div style="height:64px"></div><button class="rp-fab" data-act="back" aria-label="Back">${I('back',20)}<span>Back</span></button></div>`;
+  </div>${foot()}</div>`;
 }
 
 /* ---- order ticket ---- */
@@ -3752,7 +3750,7 @@ function ptOrderPage(){
       <div class="k" id="ptmrg" style="margin:8px 0 10px">Available ${rs(d.bal)}</div>
       <button class="btn ${P.side==='sell'?'danger':''}" data-act="pt-place">${P.side==='sell'?'Sell':'Buy'} ${P.otype==='LIMIT'?'(Limit)':'(Market)'}</button>
     </div>`:'';
-  return `<div class="screen"><div class="grow">${bar('New order')}
+  return `<div class="screen hasnav"><div class="grow">${bar('New order')}
   ${ptMarket()?'':`<div class="card rp-sum"><div class="k">Market is closed. Prices are the last close and orders fill at that price.</div></div>`}
   <div class="card rp-sum">
     <div class="pt-s">${seg('pt-kind','eq',P.kind,'Equity')}${seg('pt-kind','opt',P.kind,'Nifty / BankNifty options')}</div>
@@ -3760,7 +3758,7 @@ function ptOrderPage(){
     <button class="btn ghost" style="margin-top:10px" data-act="pt-find">${P.finding?'Searching…':'Find contract'}</button>
   </div>
   ${tk}
-  </div>${foot()}<div style="height:64px"></div><button class="rp-fab" data-act="back" aria-label="Back">${I('back',20)}<span>Back</span></button></div>`;
+  </div>${foot()}</div>`;
 }
 function ptField(k,v){
   if(k.includes(':'))return;const P=ptS();P[k]=v;
@@ -4286,7 +4284,7 @@ function render(top=false){
   const y=window.scrollY;
   const fresh=ovFresh;ovFresh=false;
   let html;
-  if(S.sub)html=S.user?shell(`<div class="subwrap${S.sub==='edit'?' wide':''}">${subView()}</div>`,false):subView();
+  if(S.sub)html=S.user?shell(`<div class="subwrap${S.sub==='edit'?' wide':''}">${subView()}</div>`,['replay','rppick','paper','ptorder'].includes(S.sub)):subView();
   else if(S.user)html=mainView();else html=authView();
   if(S.sheet)html+=sheetView(fresh);
   if(S.shotView)html+=shotView(fresh);
@@ -4932,7 +4930,7 @@ function act(a,el){
     }
     case 'open-terms':return openSite('https://saveyourtrade.in/terms');
     case 'open-privacy':return openSite('https://saveyourtrade.in/privacy');
-    case 'tab':return go(()=>{S.tab=el.dataset.tab;S.sub=null});
+    case 'tab':return go(()=>{rpStop();S.tab=el.dataset.tab;S.sub=null});
     case 'tour-open':return go(()=>{S.sub=null;S.tab='dashboard';S.tour=0;S.tourDir='n'});
     case 'tour-next':return S.tour>=TOUR.length-1?tourClose():tourGo(S.tour+1,'n');
     case 'tour-back':return tourGo(S.tour-1,'b');
