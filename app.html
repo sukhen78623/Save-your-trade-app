@@ -685,6 +685,58 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 .rp-b{width:40px;height:40px;border-radius:6px;background:transparent;border:1px solid var(--line);color:var(--text)}
 .rp-b:active{background:var(--surface2)}
 .rp-b.main{width:48px;height:40px;background:var(--tr-up);border-color:var(--tr-up);color:#fff}
+/* trade replay: player, result and tabs */
+:root{--rp-ac:var(--green);--rp-ac2:#8cc795}
+.rp-cc .rp-chart{margin-bottom:0;aspect-ratio:340/340}
+.rp-cc .rp-tfb.on{background:var(--green);border-color:var(--green)}
+.rp-player{display:flex;align-items:center;gap:8px;padding:10px 0 2px}
+.rp-player .rp-b{flex:none;width:34px;height:40px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center}
+.rp-player .rp-b.main{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#5d9d67,#45834f);color:#fff;box-shadow:0 4px 12px rgba(79,143,90,.35)}
+.rp-player .rp-b.sp{width:34px;height:28px;border-radius:6px;background:var(--surface2);color:var(--text);font-size:12px}
+.rp-time{flex:none;min-width:40px;margin:0;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.rp-track{position:relative;flex:1;min-width:60px;height:32px;margin-right:9px}
+.rp-track .rp-seek{-webkit-appearance:none;appearance:none;position:absolute;left:-9px;top:0;width:calc(100% + 18px);height:32px;margin:0;background:transparent;cursor:pointer}
+.rp-rail{position:absolute;left:0;right:0;top:13px;height:6px;border-radius:99px;background:var(--line)}
+.rp-rail i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,var(--rp-ac),var(--rp-ac2))}
+.rp-dot{position:absolute;top:10px;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2px solid var(--surface);background:var(--rp-ac);pointer-events:none}
+.rp-dot.x{background:var(--text)}
+.rp-seek::-webkit-slider-runnable-track{height:32px;background:transparent}
+.rp-seek::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:7px;border-radius:50%;background:#fff;border:2px solid var(--rp-ac);box-shadow:0 0 0 5px rgba(79,143,90,.22)}
+.rp-seek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--rp-ac);box-shadow:0 0 0 5px rgba(79,143,90,.22)}
+.rp-seek::-moz-range-track{background:transparent}
+.rp-res{padding:16px}
+.rp-big{font-size:32px;font-weight:700;line-height:1.15;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.rp-big.pos{color:var(--green)}.rp-big.neg{color:var(--red)}
+.rp-meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted)}
+.rp-rr{position:relative;height:8px;margin:18px 8px 8px;border-radius:99px}
+.rp-rr span,.rp-rr i,.rp-rr b,.rp-rr em{position:absolute;display:block}
+.rp-rr span{top:0;bottom:0}
+.rp-rr i{top:0;bottom:0;background:var(--green)}.rp-rr i.neg{background:var(--red)}
+.rp-rr em{top:-4px;width:3px;height:16px;margin-left:-1.5px;border-radius:2px;background:var(--rp-ac)}
+.rp-rr b{top:-4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;border:2px solid var(--text)}
+.rp-ends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.rp-tabc{padding:0 16px 8px}
+.rp-tabs{display:flex;gap:20px;overflow-x:auto;margin:0 -16px 6px;padding:0 16px;border-bottom:1px solid var(--line)}
+.rp-tab{flex:none;white-space:nowrap;padding:14px 0 11px;font-size:14px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.rp-tab.on{color:var(--text);border-bottom-color:var(--rp-ac)}
+.rp-kv{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:11px 0;border-top:1px solid var(--line);font-size:13px}
+.rp-kv:first-child{border-top:0}
+.rp-kv span{color:var(--muted)}
+.rp-kv b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.rp-note{padding:12px 0;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid var(--line)}
+/* learn tiles and toast: green glass */
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lg-t,.toast{border:1px solid var(--green-line);background:linear-gradient(145deg,rgba(98,169,109,.22),rgba(98,169,109,.05) 55%,rgba(98,169,109,.12)),var(--surface);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),var(--shadow-lg)}
+.lg-t{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:14px;border-radius:16px;text-align:left;color:var(--text);text-decoration:none;font:inherit}
+.lg-t b{font-size:14px;font-weight:600}
+.lg-ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--green-bg);border:1px solid var(--green-line);color:var(--green-d)}
+.lg-p{font-size:12px;line-height:1.5;color:var(--muted)}
+.lg-go{display:flex;align-items:center;gap:2px;margin-top:auto;padding-top:4px;font-size:12px;font-weight:600;color:var(--green-d)}
+.lg-row{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}
+.lg-row>svg{flex:none;color:var(--green-d)}
+.lg-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.lg-t:active{transform:scale(.98)}
+.toast{background:linear-gradient(135deg,rgba(98,169,109,.30),rgba(98,169,109,.12)),var(--nav-bg);color:var(--text);border-radius:14px;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
 .qa-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .qa-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;padding:10px 8px;border-radius:var(--r2);border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:500;text-align:center}
 .qa-b svg{color:var(--green-d)}
@@ -3485,38 +3537,63 @@ async function rpLoad(t){
 function rpDraw(){
   const t=rpTrade(),R=t&&RP.cache[t.id],el=document.getElementById('rpchart');
   if(!R||R.status!=='ready'||!el){rpStop();return}
-  const UP='#089981',DN='#F23645',c=R.c,n=c.length,N=60,W=340,H=230,L=6,RT=48,T=10,B=22,pw=W-L-RT,ph=H-T-B;
+  const UP='var(--green)',DN='var(--red)',c=R.c,n=c.length,N=60,W=340,H=340,L=4,RT=54,T=40,B=34,pw=W-L-RT,ph=H-T-B;
   let lo=Math.min(...c.map(k=>k[3]),t.entry,t.exit),hi=Math.max(...c.map(k=>k[2]),t.entry,t.exit);
   const span=(hi-lo)||1,near=v=>v>=lo-span*.5&&v<=hi+span*.5;
   const slOk=t.sl!==''&&near(+t.sl),tgOk=t.target!==''&&near(+t.target);
   if(slOk){lo=Math.min(lo,+t.sl);hi=Math.max(hi,+t.sl)}
   if(tgOk){lo=Math.min(lo,+t.target);hi=Math.max(hi,+t.target)}
-  const pad=(hi-lo)*.06||1;lo-=pad;hi+=pad;
+  const pad=(hi-lo)*.04||1;lo-=pad;hi+=pad;
   const st=Math.max(0,R.i-(N-1));
-  const y=v=>T+(hi-v)/(hi-lo)*ph,x=j=>L+(j-st+.5)/N*pw,bw=Math.max(2,pw/N*.7);
+  const y=v=>T+(hi-v)/(hi-lo)*ph,x=j=>L+(j-st+.5)/N*pw,bw=Math.max(2,pw/N*.68);
+  const xm=rpMin(t.exitTime),xi=xm==null?-1:rpIdxAt(c,xm),buy=t.side==='buy',inT=R.i>=R.ei,out=xi>=0&&R.i>=xi;
+  const x0=Math.max(L,x(R.ei)),x1=Math.min(W-RT,Math.max(x0+96,x(xi>=0?xi:R.i))),mid=Math.max(L+62,Math.min(W-RT-62,(x0+x1)/2));
+  const txt=(px,py,body,col,anc,size)=>`<text x="${px}" y="${py}" font-size="${size||10}" text-anchor="${anc||'middle'}" fill="${col}" style="paint-order:stroke;stroke:var(--surface);stroke-width:2.5px">${body}</text>`;
   let s='';
-  for(let k=0;k<4;k++){const v=lo+(hi-lo)*k/3;s+=`<line x1="${L}" x2="${W-RT}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${W-RT+4}" y="${y(v)+3}" font-size="9" fill="var(--muted)">${v.toFixed(1)}</text>`}
-  const lvl=(v,col,lab,dash,dy)=>`<line x1="${L}" x2="${W-RT}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="1.2" stroke-dasharray="${dash}"/><text x="${W-RT+4}" y="${y(v)+dy}" font-size="9" font-weight="600" fill="${col}">${lab}</text>`;
-  s+=lvl(t.entry,'var(--text)','Entry','5 3',-2)+lvl(t.exit,'var(--muted)','Exit','2 3',9);
-  if(slOk)s+=lvl(+t.sl,DN,'SL','4 3',-2);
-  if(tgOk)s+=lvl(+t.target,UP,'Target','4 3',-2);
+  for(let k=0;k<6;k++){const v=lo+(hi-lo)*(k+.5)/6;s+=`<line x1="${L}" x2="${W-RT}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width=".7"/><text x="${W-RT+8}" y="${y(v)+3}" font-size="9.5" fill="var(--muted)">${v.toFixed(1)}</text>`}
+  for(let j=st;j<st+N;j+=12){s+=`<line x1="${x(j)}" x2="${x(j)}" y1="0" y2="${H-18}" stroke="var(--line)" stroke-width=".7"/>`;if(j<c.length&&x(j)>14)s+=`<text x="${x(j)}" y="${H-5}" font-size="9.5" text-anchor="middle" fill="var(--muted)">${rpFmt(rpCandleMin(c[j][0]))}</text>`}
+  s+=`<line x1="${W-RT}" x2="${W-RT}" y1="0" y2="${H-18}" stroke="var(--line)"/><line x1="0" x2="${W}" y1="${H-18}" y2="${H-18}" stroke="var(--line)"/>`;
+  const zone=(v,col)=>`<rect x="${x0}" y="${Math.min(y(v),y(t.entry))}" width="${Math.max(0,x1-x0)}" height="${Math.abs(y(v)-y(t.entry))}" fill="${col}" opacity=".13"/><line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="1.2"/>`;
+  if(inT){if(slOk)s+=zone(+t.sl,DN);if(tgOk)s+=zone(+t.target,UP)}
   for(let j=st;j<=R.i;j++){
-    const k=c[j],up=k[4]>=k[1],col=up?UP:DN;
-    s+=`<line x1="${x(j)}" x2="${x(j)}" y1="${y(k[2])}" y2="${y(k[3])}" stroke="${col}" stroke-width="1"/><rect x="${x(j)-bw/2}" y="${y(Math.max(k[1],k[4]))}" width="${bw}" height="${Math.max(1,Math.abs(y(k[1])-y(k[4])))}" fill="${col}"/>`;
+    const k=c[j],col=k[4]>=k[1]?UP:DN,dim=j<R.ei||(xi>=0&&j>xi);
+    s+=`<g opacity="${dim?.55:1}"><line x1="${x(j)}" x2="${x(j)}" y1="${y(k[2])}" y2="${y(k[3])}" stroke="${col}" stroke-width="1"/><rect x="${x(j)-bw/2}" y="${y(Math.max(k[1],k[4]))}" width="${bw}" height="${Math.max(1,Math.abs(y(k[1])-y(k[4])))}" fill="${col}"/></g>`;
   }
-  if(R.i>=R.ei&&R.ei>=st){
-    const ex=x(R.ei),buy=t.side==='buy',ey=buy?y(c[R.ei][3])+9:y(c[R.ei][2])-9;
-    s+=`<path d="${buy?`M${ex} ${ey-6}l5 9h-10z`:`M${ex} ${ey+6}l5 -9h-10z`}" fill="${buy?UP:DN}" stroke="var(--surface)" stroke-width="1"/>`;
+  const dash=(v,col,from)=>`<line x1="${from}" x2="${W-RT}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="1" stroke-dasharray="4 3"/>`;
+  const tags=[];
+  const tag=(v,bg,fg,pri)=>tags.push({v,bg,fg,pri,y:y(v)});
+  if(inT){
+    s+=dash(t.entry,'var(--green-d)',x0);tag(+t.entry,'var(--green-d)','var(--surface)',3);
+    if(slOk){tag(+t.sl,DN,'#fff',2);const d=(t.sl-t.entry)/t.entry*100;s+=txt(mid,y(+t.sl)+(buy?13:-6),`Stop ${num(t.sl)} · ${d>0?'+':''}${d.toFixed(2)}%`,DN)}
+    if(tgOk){tag(+t.target,UP,'#fff',2);const d=(t.target-t.entry)/t.entry*100;s+=txt(mid,y(+t.target)+(buy?-6:13),`Target ${num(t.target)} · ${d>0?'+':''}${d.toFixed(2)}%`,UP)}
+    s+=txt(mid,Math.min(H-24,y(+t.entry)+(buy?26:-18)),`<tspan font-weight="700" fill="var(--green-d)">${buy?'Buy':'Sell'}</tspan> ${(+t.qty).toLocaleString('en-IN')} @ ${num(t.entry)}`,'var(--text)','middle',11);
   }
-  {const k=c[R.i],yy=y(k[4]),col=k[4]>=k[1]?UP:DN;
-   s+=`<line x1="${L}" x2="${W-RT}" y1="${yy}" y2="${yy}" stroke="${col}" stroke-width="1" stroke-dasharray="2 2"/><rect x="${W-RT+1}" y="${yy-7}" width="${RT-2}" height="14" rx="2" fill="${col}"/><text x="${W-RT+4}" y="${yy+3}" font-size="9" font-weight="600" fill="#fff">${(+k[4]).toFixed(2)}</text>`}
-  const xm=rpMin(t.exitTime),xi=xm==null?-1:rpIdxAt(c,xm);
-  if(xi>=0&&R.i>=xi&&xi>=st){const px=x(xi),py=y(t.exit);s+=`<circle cx="${px}" cy="${py}" r="5" fill="var(--surface)" stroke="var(--text)" stroke-width="2"/>`}
-  const lab=(j,anc)=>`<text x="${x(j)}" y="${H-6}" font-size="9" text-anchor="${anc}" fill="var(--muted)">${rpFmt(rpCandleMin(c[j][0]))}</text>`;
-  s+=lab(st,'start');if(R.i-st>20)s+=lab(Math.floor((st+R.i)/2),'middle');if(R.i>st)s+=lab(R.i,'end');
+  if(out){
+    const px=x(xi),py=y(t.exit);
+    if(xi>=st){
+      if(R.ei>=st)s+=`<line x1="${x(R.ei)}" y1="${y(t.entry)}" x2="${px}" y2="${py}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 3"/>`;
+      s+=dash(t.exit,'var(--muted)',px);
+    }
+    tag(+t.exit,'var(--text)','var(--surface)',1);
+    s+=txt(mid,Math.max(12,py+(buy?-18:26)),`<tspan font-weight="700">${buy?'Sell':'Buy'}</tspan> ${(+t.qty).toLocaleString('en-IN')} @ ${num(t.exit)}`,'var(--text)','middle',11);
+  }
+  if(inT&&R.ei>=st)s+=`<circle cx="${x(R.ei)}" cy="${y(t.entry)}" r="5.5" fill="var(--green-d)" stroke="var(--surface)" stroke-width="2"/>`;
+  if(out&&xi>=st)s+=`<circle cx="${x(xi)}" cy="${y(t.exit)}" r="5.5" fill="var(--surface)" stroke="var(--text)" stroke-width="2"/>`;
+  if(!out){const k=c[R.i],col=k[4]>=k[1]?UP:DN;s+=dash(+k[4],col,L);tag(+k[4],col,'#fff',4)}
+  const used=[];
+  tags.sort((a,b)=>b.pri-a.pri).forEach(g=>{
+    let yy=g.y;for(let i=0;i<8;i++){const hit=used.find(u=>Math.abs(u-yy)<17);if(hit==null)break;yy=hit+(g.y<hit?-17:17)}
+    used.push(yy);
+    s+=`<rect x="${W-RT+3}" y="${yy-8}" width="${RT-4}" height="16" rx="3.5" fill="${g.bg}"/><text x="${W-RT/2+1}" y="${yy+3.5}" font-size="9.5" font-weight="700" text-anchor="middle" fill="${g.fg}">${num(g.v)}</text>`;
+  });
+  s+=`<text x="${L+6}" y="16" font-size="11" fill="var(--muted)"><tspan font-weight="700" fill="var(--text)">${esc(t.scripName||'')}</tspan> · ${R.tf}m</text>`;
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Trade replay chart">${s}</svg>`;
   const cur=c[R.i],tl=document.getElementById('rptime'),pb=document.getElementById('rpplay'),sl=document.getElementById('rpseek'),sp=document.getElementById('rpspeed');
-  if(tl)tl.textContent=`${rpFmt(rpCandleMin(cur[0]))} · Close ${(+cur[4]).toFixed(2)}`;
+  if(tl)tl.textContent=rpFmt(rpCandleMin(cur[0]));
+  const pc=j=>(n>1?j/(n-1)*100:0)+'%',fl=document.getElementById('rpfill'),d1=document.getElementById('rpden'),d2=document.getElementById('rpdex');
+  if(fl)fl.style.width=pc(R.i);
+  if(d1)d1.style.left=pc(R.ei);
+  if(d2){d2.style.display=xi<0?'none':'';if(xi>=0)d2.style.left=pc(xi)}
   if(pb)pb.innerHTML=I(R.playing?'pause':'play',22);
   if(sl)sl.value=R.i;
   if(sp)sp.textContent=R.speed+'x';
@@ -3543,40 +3620,63 @@ function replayPage(){
   const R=RP.cache[t.id]||{status:'loading'},p=pnl(t),sgn=t.side==='buy'?1:-1,pts=(t.exit-t.entry)*sgn;
   const hasSl=t.sl!==''&&+t.sl>0&&+t.sl!==+t.entry,risk=hasSl?Math.abs(t.entry-t.sl):0;
   const E=effFlags(t),br=flagMap().br[t.id]||[];
-  const dsc=(ic,lb,on)=>`<div class="it ${on?'bad':'good'}">${I(ic,22)}<span class="k">${lb}</span><b class="${on?'neg':'pos'}">${on?'Yes':'No'}</b></div>`;
+  const tab=S.rpTab||'exec',kv=(k,v)=>`<div class="rp-kv"><span>${k}</span><b>${v}</b></div>`;
+  const em=rpMin(t.time),xm=rpMin(t.exitTime),held=em!=null&&xm!=null&&xm>=em?xm-em:null;
+  let rr='';
+  if(hasSl&&t.target!==''&&+t.target>0){
+    const d=(t.target-t.sl)*sgn,at=v=>Math.max(0,Math.min(100,(v-t.sl)*sgn/d*100));
+    if(d>0){const e=at(+t.entry),x=at(+t.exit);
+      rr=`<div class="rp-rr"><span style="left:0;width:${e}%;background:var(--red);opacity:.25;border-radius:99px 0 0 99px"></span><span style="left:${e}%;right:0;background:var(--green);opacity:.25;border-radius:0 99px 99px 0"></span><i class="${pts<0?'neg':''}" style="left:${Math.min(e,x)}%;width:${Math.abs(x-e)}%"></i><em style="left:${e}%"></em><b style="left:${x}%"></b></div><div class="rp-ends"><span>Stop ${num(t.sl)}</span><span>Target ${num(t.target)}</span></div>`}
+  }
   let chart;
   const tfH=R.status==='ready'?`<div class="rp-tf">${[1,3,5,15].map(v=>`<button class="rp-tfb${R.tf===v?' on':''}" data-act="rp-tf" data-v="${v}" aria-label="${v} minute candles">${v}m</button>`).join('')}</div>`:'';
   if(R.status==='ready')chart=`<div id="rpchart" class="rp-chart"></div>
-    <div class="rp-time k" id="rptime"></div>
-    <input type="range" id="rpseek" class="rp-seek" min="0" max="${R.c.length-1}" value="${R.i}" data-rp="seek" aria-label="Seek">
-    <div class="rp-ctl">
-      <button class="rp-b" data-act="rp-reset" aria-label="Restart">${I('repeat',20)}</button>
-      <button class="rp-b" data-act="rp-prev" aria-label="Back one candle">${I('back',20)}</button>
+    <div class="rp-player">
       <button class="rp-b main" id="rpplay" data-act="rp-play" aria-label="Play or pause"></button>
-      <button class="rp-b" data-act="rp-next" aria-label="Forward one candle">${I('chev',20)}</button>
+      <button class="rp-b" data-act="rp-reset" aria-label="Restart">${I('repeat',19)}</button>
+      <div class="rp-time" id="rptime"></div>
+      <div class="rp-track">
+        <div class="rp-rail"><i id="rpfill"></i></div>
+        <b class="rp-dot" id="rpden"></b><b class="rp-dot x" id="rpdex"></b>
+        <input type="range" id="rpseek" class="rp-seek" min="0" max="${R.c.length-1}" value="${R.i}" data-rp="seek" aria-label="Seek">
+      </div>
+    </div>
+    <div class="rp-player" style="justify-content:center;padding:0">
+      <button class="rp-b" data-act="rp-prev" aria-label="Back one candle">${I('back',20)}</button>
       <button class="rp-b sp" id="rpspeed" data-act="rp-speed" aria-label="Speed">1x</button>
+      <button class="rp-b" data-act="rp-next" aria-label="Forward one candle">${I('chev',20)}</button>
     </div>
     <div class="k" id="rpnote" style="margin-top:8px">${R.tf}-minute candles. Replay starts a few candles before your entry.</div>`;
   else chart=`<div class="empty">${R.status==='loading'?'Loading chart…':R.status==='notime'?'This trade has no entry time, so it can’t be placed on a chart.':/\d(CE|PE)$/.test(String(t.scripName||'').toUpperCase().replace(/\s+/g,''))?'Chart data isn’t available for this option. Expired option contracts often have no chart data.':'Chart data isn’t available for this trade yet.'}</div>`;
   if(R.status==='ready')setTimeout(rpDraw,0);
   return `<div class="screen hasnav"><div class="grow">${bar('Trade replay')}
   <div class="card rp-sum">
-    <div class="rp-h"><b>${esc(t.scripName||'—')}</b><span class="amt ${cls(p)}">${money(p)}</span></div>
-    <div class="rp-m"><span class="pill">${cap(t.side)}</span>${brokerLabel(t.broker)?`<span class="pill bk">${esc(brokerLabel(t.broker))}</span>`:''}${t.source==='manual'?`<span class="pill mn">Manual</span>`:''}<span>${fmtD(t.date)} · ${pts>=0?'+':''}${num(pts)} pts · Qty ${num(t.qty)}${hasSl?` · ${(pts/risk).toFixed(2)}R`:''}</span></div>
-    <div class="stats">
-      <div class="stat"><div class="k">Entry</div><div class="v">${num(t.entry)}</div><div class="s">${esc(String(t.time||'—').slice(0,5))}</div></div>
-      <div class="stat"><div class="k">Exit</div><div class="v">${num(t.exit)}</div><div class="s">${t.exitTime?esc(String(t.exitTime).slice(0,5)):'No time'}</div></div>
-      <div class="stat"><div class="k">Hold</div>${(()=>{const a=rpMin(t.time),b=rpMin(t.exitTime);return a!=null&&b!=null&&b>=a?`<div class="v">${b-a} min</div>`:`<div class="v zero">–</div><div class="s">No exit time</div>`})()}</div>
-      <div class="stat"><div class="k">SL / Target</div><div class="v">${t.sl!==''?num(t.sl):'–'} / ${t.target!==''?num(t.target):'–'}</div></div>
-    </div>
+    <div class="rp-h"><b>${esc(t.scripName||'—')}</b></div>
+    <div class="rp-m"><span class="pill">${cap(t.side)}</span>${brokerLabel(t.broker)?`<span class="pill bk">${esc(brokerLabel(t.broker))}</span>`:''}${t.source==='manual'?`<span class="pill mn">Manual</span>`:''}<span>${fmtD(t.date)}</span></div>
   </div>
   <div class="card rp-cc"><div class="card-h"><h2>${I('trend',22)}Chart</h2>${tfH}</div>${chart}</div>
-  <div class="card"><div class="card-h"><h2>${I('shield',22)}Trading behaviour</h2></div>
-    <div class="disc">
-      ${dsc('flag','Rule break',E.ruleBreak)}${dsc('clock','Anticipation',E.anticipation)}${dsc('flame','Revenge trade',E.revenge)}${dsc('repeat','Over trading',E.overTrading)}${dsc('check','Discipline broken',E.notMaintained)}
+  <div class="card rp-res">
+    <div class="k">P&amp;L</div>
+    <div class="rp-big ${cls(p)}">${money(p)}</div>
+    <div class="rp-meta">${+t.entry>0?`<span>${pts>=0?'+':''}${(pts/t.entry*100).toFixed(2)}%</span>`:''}${hasSl?`<span>${pts>=0?'+':''}${(pts/risk).toFixed(2)}R</span>`:''}${held!=null?`<span>Held ${held>=60?Math.floor(held/60)+'h ':''}${held%60}m</span>`:''}</div>
+    ${rr}
+  </div>
+  <div class="card rp-tabc">
+    <div class="rp-tabs" role="tablist">${[['exec','Execution'],['psy','Trading behaviour'],['notes','Notes']].map(([k,l])=>`<button class="rp-tab${tab===k?' on':''}" role="tab" aria-selected="${tab===k}" data-act="rp-tab" data-v="${k}">${l}</button>`).join('')}</div>
+    <div data-pane="exec"${tab==='exec'?'':' hidden'}>
+      ${kv('Side',cap(t.side))}${kv('Quantity',(+t.qty).toLocaleString('en-IN'))}
+      ${kv('Entry',num(t.entry)+' · '+esc(String(t.time||'—').slice(0,5)))}
+      ${kv('Exit',num(t.exit)+' · '+(t.exitTime?esc(String(t.exitTime).slice(0,5)):'No time'))}
+      ${kv('Points',(pts>=0?'+':'')+num(pts))}
+      ${kv('Stop loss',t.sl!==''?num(t.sl):'–')}${kv('Target',t.target!==''?num(t.target):'–')}
     </div>
-    ${br.length?`<div class="rb-note" style="color:var(--red-d)">${br.map(esc).join('<br>')}</div>`:''}
-    ${t.mistake?`<div class="k" style="margin-top:10px">Mistake noted: <b>${esc(t.mistake)}</b></div>`:''}
+    <div data-pane="psy"${tab==='psy'?'':' hidden'}>
+      ${[['Rule break',E.ruleBreak],['Anticipation',E.anticipation],['Revenge trade',E.revenge],['Over trading',E.overTrading],['Discipline broken',E.notMaintained]].map(([l,on])=>kv(l,`<b class="${on?'neg':'pos'}">${on?'Yes':'No'}</b>`)).join('')}
+      ${br.length?`<div class="rb-note" style="color:var(--red-d)">${br.map(esc).join('<br>')}</div>`:''}
+    </div>
+    <div data-pane="notes"${tab==='notes'?'':' hidden'}>
+      ${t.setup||t.mistake||t.note?`${t.setup?kv('Setup',esc(t.setup)):''}${t.mistake?kv('Mistake',esc(t.mistake)):''}${t.note?`<div class="rp-note">${esc(t.note)}</div>`:''}`:`<div class="empty">No notes added for this trade yet.</div>`}
+    </div>
   </div>
   </div>${foot()}</div>`;
 }
@@ -3780,7 +3880,7 @@ function ptPaintOrder(){
     de.innerHTML=h;
   }
   const lots=Math.floor(+P.qty)||0,units=lots*(F.lot||1),px=P.otype==='LIMIT'?(+P.lim||0):ltp;
-  ptBtnPaint();ptChartLive(ltp);
+  ptBtnPaint();ptChartLive(ltp);ptChartLines();
   set('ptmrg',px&&units?`Needs ₹${pf(px*units)} · Available ₹${pf(d.bal)}`:`Available ₹${pf(d.bal)}`);
 }
 function ptOrderPage(){
@@ -3903,11 +4003,52 @@ function ptChartHtml(){
     <div id="ptchslot" class="pt-chslot"></div>
     <div class="pt-cm" id="ptchmsg"></div></div>`;
 }
+/* entry, stop loss and target of the open position, drawn like the replay chart */
+let PT_OV=false;
+function ptLinesReg(){
+  if(PT_OV)return;
+  klinecharts.registerOverlay({name:'ptPos',totalStep:4,lock:true,needDefaultPointFigure:false,needDefaultXAxisFigure:false,needDefaultYAxisFigure:false,
+    createPointFigures:({overlay,coordinates,bounding})=>{
+      const d=overlay.extendData;if(!d||coordinates.length<3)return [];
+      const W=bounding.width,ey=coordinates[0].y,x0=Math.max(0,Math.min(coordinates[0].x,W-170)),mid=(x0+W)/2,f=[];
+      const rect=(y,col)=>f.push({type:'rect',attrs:{x:x0,y:Math.min(y,ey),width:W-x0,height:Math.abs(y-ey)},styles:{style:'fill',color:col},ignoreEvent:true});
+      const line=(y,col,dash)=>f.push({type:'line',attrs:{coordinates:[{x:x0,y},{x:W,y}]},styles:{style:dash?'dashed':'solid',color:col,size:1,dashedValue:[4,3]},ignoreEvent:true});
+      const text=(y,t,col)=>f.push({type:'text',attrs:{x:mid,y,text:t,align:'center',baseline:'middle'},styles:{color:col,size:11,weight:'600',backgroundColor:'transparent',borderSize:0},ignoreEvent:true});
+      const pct=v=>{const p=(v-d.avg)/d.avg*100;return (p>0?'+':'')+p.toFixed(2)+'%'};
+      if(d.sl){const y=coordinates[1].y;rect(y,d.dnBg);line(y,d.dn);text(y+(y>ey?10:-10),`Stop ${num(d.sl)} · ${pct(d.sl)}`,d.dn)}
+      if(d.tg){const y=coordinates[2].y;rect(y,d.upBg);line(y,d.up);text(y+(y>ey?10:-10),`Target ${num(d.tg)} · ${pct(d.tg)}`,d.up)}
+      line(ey,d.ac,true);text(ey+(d.buy?14:-14),`${d.buy?'Buy':'Sell'} ${d.qty} @ ${num(d.avg)}`,d.ac);
+      f.push({type:'circle',attrs:{x:x0,y:ey,r:5},styles:{style:'fill',color:d.ac},ignoreEvent:true});
+      return f;
+    },
+    createYAxisFigures:({overlay,coordinates,bounding})=>{
+      const d=overlay.extendData;if(!d||coordinates.length<3)return [];
+      return [[d.avg,0,d.ac],[d.sl,1,d.dn],[d.tg,2,d.up]].filter(a=>a[0]).map(([v,i,col])=>({type:'text',attrs:{x:bounding.width/2,y:coordinates[i].y,text:num(v),align:'center',baseline:'middle'},styles:{color:'#fff',size:11,weight:'700',backgroundColor:col,borderRadius:4,paddingLeft:4,paddingRight:4,paddingTop:3,paddingBottom:3},ignoreEvent:true}));
+    }
+  });
+  PT_OV=true;
+}
+function ptChartLines(){
+  const ch=PC.chart,F=ptS().found;if(!ch||!F||!window.klinecharts||!PC.last||PC.key!==F.exch+':'+F.token+':'+PC.tf)return;
+  const p=ptGet().pos.find(x=>ptKey(x)===ptKey(F));
+  const sig=p?[PC.key,p.side,p.qty,p.avg,p.sl,p.tg,p.t0].join('|'):'';
+  if(sig===PC.sig)return;
+  try{
+    ch.removeOverlay({groupId:'ptpos'});PC.sig=sig;
+    if(!p)return;
+    ptLinesReg();
+    const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();
+    const list=ch.getDataList(),bar=list.filter(k=>k.timestamp<=p.t0).pop()||list[0];
+    ch.createOverlay({name:'ptPos',groupId:'ptpos',lock:true,points:[p.avg,p.sl||p.avg,p.tg||p.avg].map(value=>({timestamp:bar.timestamp,value})),
+      extendData:{buy:p.side==='buy',qty:p.qty,avg:p.avg,sl:p.sl,tg:p.tg,ac:g('--green-d'),up:g('--green'),dn:g('--red'),upBg:g('--green-bg'),dnBg:g('--red-bg')}});
+  }catch(e){}
+}
 function ptChartStyle(){
-  const cs=getComputedStyle(document.documentElement),g=n=>(cs.getPropertyValue(n)||'').trim(),line=g('--line')||'#e5e7e5',mu=g('--muted')||'#7a857b',UP='#089981',DN='#F23645';
+  const cs=getComputedStyle(document.documentElement),g=n=>(cs.getPropertyValue(n)||'').trim(),line=g('--line')||'#e5e7e5',mu=g('--muted')||'#7a857b',UP=g('--green')||'#4f8f5a',DN=g('--red')||'#c0392f';
+  PC.sig='';
   try{PC.chart.setStyles({
     grid:{horizontal:{color:line},vertical:{color:line}},
-    candle:{bar:{upColor:UP,downColor:DN,upBorderColor:UP,downBorderColor:DN,upWickColor:UP,downWickColor:DN},priceMark:{last:{upColor:UP,downColor:DN}},tooltip:{text:{color:mu}}},
+    candle:{bar:{upColor:UP,noChangeColor:mu,downColor:DN,upBorderColor:UP,downBorderColor:DN,upWickColor:UP,downWickColor:DN},priceMark:{last:{upColor:UP,downColor:DN,text:{borderRadius:4}}},tooltip:{text:{color:mu}}},
     xAxis:{axisLine:{color:line},tickLine:{color:line},tickText:{color:mu}},
     yAxis:{axisLine:{color:line},tickLine:{color:line},tickText:{color:mu}},
     separator:{color:line}
@@ -3954,6 +4095,7 @@ async function ptChartLoad(){
   PC.last=list.length?list[list.length-1]:null;
   if(!list.length)PC.key='';
   ptChMsg(list.length?'':'No chart data for this contract yet');
+  PC.sig='';ptChartLines();
 }
 function ptChartLive(ltp){
   const ch=PC.chart,L=PC.last;if(!ch||!L||!(ltp>0)||!ptMarket())return;
@@ -3998,7 +4140,7 @@ function ptChartAct(a,v,el){
       if(!id)return toast('No drawing to delete. Tap a drawing to select it first');
       ch.removeOverlay(id);PC.ovs=PC.ovs.filter(x=>x!==id);PC.sel=null;toast('Drawing deleted');
     }else if(a==='clr'){
-      PC.menu='';ptMenuPaint();ch.removeOverlay();PC.ovs=[];PC.sel=null;
+      PC.menu='';ptMenuPaint();ch.removeOverlay();PC.ovs=[];PC.sel=null;PC.sig='';ptChartLines();
     }
   }catch(e){toast('Could not do that on the chart')}
 }
@@ -4042,17 +4184,12 @@ function quickActionsCard(){
   </div></div>`;
 }
 function learnPage(){
+  const tile=(tag,attr,ic,h,p,go)=>`<${tag} class="lg-t" ${attr}><span class="lg-ic">${I(ic,22)}</span><b>${h}</b><span class="lg-p">${p}</span><span class="lg-go">${go}${I('chev',15)}</span></${tag}>`;
   return `<div class="titlerow"><div class="title">Learn</div></div>
-  <div class="lr-c">
-    <div class="card"><div class="card-h"><h2>${I('navLearn',22)}Read</h2></div>
-      <div class="k" style="margin-bottom:12px">Trading basics, risk management, psychology and discipline, explained simply.</div>
-      <a class="btn" href="https://saveyourtrade.in/blog" target="_blank" rel="noopener noreferrer">Open learning articles</a></div>
-    <div class="card"><div class="card-h"><h2>${I('clock',22)}My trade replay</h2></div>
-      <div class="k" style="margin-bottom:12px">Pick one of your own trades and review it on the chart, with your entry and exit marked. Equity, futures and options, with 1, 3, 5 and 15 minute candles.</div>
-      <button class="btn" data-act="sub-rppick">Pick a trade to replay</button></div>
-    <div class="card"><div class="card-h"><h2>${I('trend',22)}Paper trading</h2></div>
-      <div class="k" style="margin-bottom:12px">Practise on live prices with a virtual balance. Equity and Nifty / BankNifty options. No real orders are ever sent.</div>
-      <button class="btn" data-act="sub-paper">Open paper trading</button></div>
+  <div class="lg">
+    ${tile('a','href="https://saveyourtrade.in/blog" target="_blank" rel="noopener noreferrer"','navLearn','Read','Trading basics, risk, psychology and discipline.','Open articles')}
+    ${tile('button','data-act="sub-rppick"','clock','Trade replay','Review your own trades on the chart.','Pick a trade')}
+    <button class="lg-t lg-row" data-act="sub-paper"><span class="lg-ic">${I('trend',22)}</span><span class="lg-tx"><b>Paper trading</b><span class="lg-p">Practise on live prices with a virtual balance. No real orders are sent.</span></span>${I('chev',20)}</button>
   </div>`;
 }
 const NAV=[['dashboard','navHome','Home'],['trades','navTrades','Journal'],['learn','navLearn','Learn'],['analytics','navAnalytics','Analytics'],['settings','navSettings','Settings']];
@@ -5271,6 +5408,9 @@ function act(a,el){
       if(tg&&(long?tg<=ref:tg>=ref))return toast(long?'Target must be above the price':'Target must be below the price');
       p.sl=sl;p.tg=tg;ptSave(d);return toast('Saved');
     }
+    case 'rp-tab':S.rpTab=el.dataset.v;
+      document.querySelectorAll('.rp-tab').forEach(b=>{const on=b.dataset.v===S.rpTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+      document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==S.rpTab);return;
     case 'rp-play':return rpCtl('play');
     case 'rp-prev':return rpCtl('prev');
     case 'rp-next':return rpCtl('next');
