@@ -751,6 +751,18 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 @keyframes tTwinkle{0%,100%{opacity:0;transform:scale(.2)}50%{opacity:1;transform:scale(1)}}
 @keyframes tConf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){#tour *{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+/* V4.2: tabs, compact tracker, blinking off */
+.rtabs{display:flex;flex-wrap:wrap;gap:6px}
+.rtabs button{padding:7px 10px;border:1px solid var(--line);border-radius:var(--r2);background:var(--surface);color:var(--muted);font-size:12px;font-weight:500}
+.rtabs button.on{background:#45834f;border-color:#45834f;color:#fff}
+.d-discscore{padding:12px}
+.d-discscore .card-h{margin-bottom:8px}
+.d-discscore .stats{margin-top:8px!important;gap:6px}
+.d-discscore .stat{padding:6px 9px}
+.dot,.mkt.open .mk-d,.goal-done{animation:none!important}
+#app.enter .screen>.grow>*,#app.enter :is(.dash,.agrid)>*{animation:none!important}
+.gauge-num{opacity:1!important;animation:none!important}
+.gauge-fg{stroke-dashoffset:0!important;animation:none!important}
 </style>
 </head>
 <body>
@@ -1095,11 +1107,11 @@ applyTheme();
 try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.theme==='auto')applyTheme()})}catch(e){}
 
 const TRADE_BASE='id,broker,broker_trade_id,trade_date,trade_time,scrip_name,side,entry_price,exit_price,qty,setup,planned_sl,planned_target,anticipation,rule_break,over_trading,revenge,mistake,note,source';
-let TRADE_COLS=TRADE_BASE+',maintain_discipline';
+let TRADE_COLS=TRADE_BASE+',maintain_discipline,exit_time';
 const numOrBlank=v=>(v===null||v===undefined||v==='')?'':+v;
 function dbToTrade(r){
   return normalizeBrokerTrade({
-    id:r.id,broker:r.broker||'',date:r.trade_date,time:r.trade_time||'',side:r.side,
+    id:r.id,broker:r.broker||'',date:r.trade_date,time:r.trade_time||'',exitTime:r.exit_time||'',side:r.side,
     entry:+r.entry_price,exit:+r.exit_price,qty:+r.qty,
     scripName:r.scrip_name||'',setup:r.setup||'',
     sl:numOrBlank(r.planned_sl),target:numOrBlank(r.planned_target),
@@ -1117,6 +1129,7 @@ async function loadTrades(){
   /* Fetch page 1 with an exact count, then fetch every remaining page in parallel
      instead of one-after-another (this is what makes accounts with lots of trades load fast) */
   let first=await tradesQuery().select(TRADE_COLS,{count:'exact'}).range(0,step-1);
+  if(first.error&&/exit_time/.test(first.error.message||'')){TRADE_COLS=TRADE_COLS.replace(',exit_time','');S.noXT=true;first=await tradesQuery().select(TRADE_COLS,{count:'exact'}).range(0,step-1)}
   if(first.error&&/maintain_discipline/.test(first.error.message||'')){TRADE_COLS=TRADE_BASE;S.noMD=true;first=await tradesQuery().select(TRADE_COLS,{count:'exact'}).range(0,step-1)}
   if(first.error)throw first.error;
   const all=first.data.slice();
@@ -2196,6 +2209,8 @@ function dashboard(){
     <div class="topr">${festChip()||syncBtn()}${mktBox()}</div>
   </div>
 
+  ${preMarketCard()}
+
   <div class="card hero d-hero ${td.total>0?'g':td.total<0?'r':''}">
     <div class="card-h"><h2>${I('trend',22)}Today's performance</h2></div>
     <div class="k">Total P&amp;L</div>
@@ -2208,16 +2223,14 @@ function dashboard(){
 
   ${disciplineGauge()}
 
-  ${preMarketCard()}
-
-  ${quickActionsCard()}
-
   <div class="card d-recent">
     <div class="card-h"><h2>${I('trades',22)}Recent trades</h2><button class="textbtn" data-act="tab" data-tab="trades">View all${I('chev',18)}</button></div>
     ${recent.length?recent.map(t=>tradeRow(t)).join('')+`<button class="btn ghost" style="margin-top:14px" data-act="tab" data-tab="trades">View all</button>`:`<div class="empty">${emptyMsg()}</div>`}
   </div>
 
-  ${learnPreviewCard()}
+  ${quickActionsCard()}
+
+  ${calendarCard()}
 
   <div class="card d-month">
     <div class="card-h"><h2>${I('calendar2',22)}Monthly performance</h2></div>
@@ -2237,7 +2250,7 @@ function dashboard(){
 
   ${disciplineCard('discipline')}
 
-  ${calendarCard()}
+  ${learnPreviewCard()}
   </div>`;
 }
 
@@ -2818,10 +2831,10 @@ function disciplineGauge(){
   const pt=v=>{const a=Math.PI*(1-v/100);return [cx+r*Math.cos(a),cy-r*Math.sin(a)]};
   const [sx,sy]=pt(0),[ex,ey]=pt(100);
   const fg=score!=null?(()=>{const [fx,fy]=pt(score);const len=Math.max(0.001,Math.PI*r*score/100);return `<path d="M${sx},${sy} A${r},${r} 0 0 1 ${fx},${fy}" fill="none" stroke="${tcol(tier)}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${len}" stroke-dashoffset="${len}" class="gauge-fg"/>`})():'';
-  const svg=`<svg width="220" height="140" viewBox="0 0 200 120" style="max-width:100%;height:auto" role="img" aria-label="Discipline score gauge">
+  const svg=`<svg width="170" height="102" viewBox="0 0 200 120" style="max-width:100%;height:auto" role="img" aria-label="Discipline score gauge">
     <path d="M${sx},${sy} A${r},${r} 0 0 1 ${ex},${ey}" fill="none" stroke="var(--line)" stroke-width="16" stroke-linecap="round"/>
     ${fg}
-    <text x="100" y="82" text-anchor="middle" fill="var(--text)" font-size="34" font-weight="700" font-family="Roboto,sans-serif" class="gauge-num" ${score!=null?`data-target="${score}"`:''}>${score!=null?0:'–'}</text>
+    <text x="100" y="82" text-anchor="middle" fill="var(--text)" font-size="34" font-weight="700" font-family="Roboto,sans-serif" class="gauge-num" ${score!=null?`data-target="${score}"`:''}>${score!=null?score:'–'}</text>
     <text x="100" y="102" text-anchor="middle" fill="var(--muted)" font-size="12" font-family="Roboto,sans-serif">Discipline Score</text>
     <text x="${sx}" y="116" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="Roboto,sans-serif">0</text>
     <text x="${ex}" y="116" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="Roboto,sans-serif">100</text>
@@ -2852,8 +2865,9 @@ function rangeLabel(){
 function analyticsPage(){
   return `<div class="title">Analytics</div>
   <div class="agrid">
-  <div class="a-range"><button class="rangebtn" data-act="range-toggle" aria-expanded="${S.rangeOpen?'true':'false'}">${I('calendar2',16)}<span>${esc(rangeLabel())}</span>${I('chev',14)}</button>
-    ${S.rangeOpen?`<div class="card" style="margin-top:10px;margin-bottom:0">${filterUI('analytics')}<div class="k" style="margin-top:-6px">Applies to the cards below, except Weekly review</div></div>`:''}</div>
+  <div class="a-range"><div class="rtabs">${[['today','Today'],['thisweek','This Week'],['this','This Month'],['all','All Time'],['custom','Custom Date Range']].map(([v,l])=>`<button class="${S.R.analytics.mode===v?'on':''}" data-act="atab" data-v="${v}" aria-pressed="${S.R.analytics.mode===v}">${l}</button>`).join('')}</div>
+    ${S.R.analytics.mode==='custom'?`<div class="range" style="margin:10px 0 0"><label><span>From</span><input type="date" data-rng="analytics" data-side="from" value="${S.R.analytics.from}"></label><label><span>To</span><input type="date" data-rng="analytics" data-side="to" value="${S.R.analytics.to}"></label></div>`:''}
+    <div class="k" style="margin-top:8px">Applies to the cards below, except Weekly review</div></div>
   <div class="card a-net"><div class="card-h"><h2>${I('trend',22)}Gross P&amp;L</h2></div>${netChart()}</div>
   ${goalCard().replace('class="card d-new','class="card a-goal')}
   ${capCard()}
@@ -2984,7 +2998,8 @@ function syncText(){
 function syncPaint(){const el=document.getElementById('syncnote');if(el)el.textContent=syncText()}
 window.addEventListener('online',()=>cloudRefresh());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudRefresh()});
-const NTD_REASONS=['No valid setup','Expiry day skipped','Trend day','High volatility','Market holiday','Rest day'];
+const isWeekend=ds=>[0,6].includes(new Date(ds+'T00:00:00').getDay());
+const NTD_REASONS=['Weekend','No valid setup','Expiry day skipped','Trend day','High volatility','Market holiday','Rest day'];
 const ntdGet=()=>stLoad('ntd',{});
 const rlGet=()=>stLoad('rl',{}),glGet=()=>stLoad('gl',{active:null,hist:[]});
 const PM_DEF=['Key levels marked (PDH, PDL, PDC, Swing)','Not an expiry or runaway trend day','Max loss & lot size fixed for today','Calm mindset — no rush or FOMO','Will wait for confirmation (no first-touch)'];
@@ -3325,8 +3340,8 @@ function exportCSV(){
   const list=sorted(S.trades.filter(t=>inR('trades',t)));
   if(!list.length)return toast('No trades to export');
   const f=flagMap(),tx=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
-  const head=['Date','Time','Broker','Scrip','Side','Qty','Entry','Exit','P&L','Setup','Planned SL','Planned target','Anticipation','Rule break','Over trading','Revenge (journal)','Maintain discipline','Mistake','Note','Limit breach','Possible revenge (auto)'];
-  const rows=list.map(t=>[t.date,t.time,tx(brokerLabel(t.broker)),tx(t.scripName),t.side,t.qty,t.entry,t.exit,Math.round(pnl(t)*100)/100,tx(t.setup),t.sl,t.target,t.anticipation,t.ruleBreak,t.overTrading,t.revenge,t.maintain,tx(t.mistake),tx(t.note),tx((f.br[t.id]||[]).join('; ')),f.rv[t.id]?'yes':''].join(','));
+  const head=['Date','Entry time','Exit time','Broker','Scrip','Side','Qty','Entry','Exit','P&L','Setup','Planned SL','Planned target','Anticipation','Rule break','Over trading','Revenge (journal)','Maintain discipline','Mistake','Note','Limit breach','Possible revenge (auto)'];
+  const rows=list.map(t=>[t.date,t.time,t.exitTime,tx(brokerLabel(t.broker)),tx(t.scripName),t.side,t.qty,t.entry,t.exit,Math.round(pnl(t)*100)/100,tx(t.setup),t.sl,t.target,t.anticipation,t.ruleBreak,t.overTrading,t.revenge,t.maintain,tx(t.mistake),tx(t.note),tx((f.br[t.id]||[]).join('; ')),f.rv[t.id]?'yes':''].join(','));
   const r=rangeOf('trades'),blob=new Blob(['\ufeff'+head.join(',')+'\n'+rows.join('\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='save-your-trade_'+(r.from||'all')+'_to_'+(r.to||'all')+'.csv';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('CSV exported');
@@ -3349,7 +3364,9 @@ function settingsPage(){
   const li=(ic,label,act,right='')=>`<button class="li" data-act="${act}">${I(ic,22)}<span class="grow">${label}</span>${right}${I('chev',20)}</button>`;
   return `<div class="title">Settings</div>
   <div class="setwrap">
-  <div class="sec" style="margin-top:0">Account</div>
+  <div class="sec" style="margin-top:0">Appearance</div>
+  <div class="seg appearance" style="margin-bottom:0">${[['auto','Auto','auto'],['light','Light','sun'],['dark','Dark','moon']].map(([k,l,ic])=>`<button class="${S.theme===k?'on':''}" data-act="theme" data-t="${k}">${I(ic,15)}<span>${l}</span></button>`).join('')}</div>
+  <div class="sec">Account</div>
   <div class="list">
     ${li('user','User profile','sub-profile')}
     ${li('card','Subscription','sub-subscription',subLabel())}
@@ -3363,8 +3380,6 @@ function settingsPage(){
     ${li('bank','Capital & 50-30-20 planner','sub-cap',`<span class="r">${capGet().startCap?'Active':'Not set'}</span>`)}
   </div>
   <div class="k" id="syncnote" style="margin:8px 4px 0">${syncText()}</div>
-  <div class="sec">Appearance</div>
-  <div class="seg appearance" style="margin-bottom:0">${[['auto','Auto','auto'],['light','Light','sun'],['dark','Dark','moon']].map(([k,l,ic])=>`<button class="${S.theme===k?'on':''}" data-act="theme" data-t="${k}">${I(ic,15)}<span>${l}</span></button>`).join('')}</div>
   <div class="sec">Information</div>
   <div class="list">
     ${li('file','Terms and conditions','sub-terms')}
@@ -3395,7 +3410,7 @@ async function rpLoad(t){
   if(em==null){RP.cache[t.id]={status:'notime'};return}
   RP.cache[t.id]={status:'loading'};
   try{
-    const from=Math.max(555,em-30),to=Math.min(930,em+90);
+    const xm=rpMin(t.exitTime),from=Math.max(555,em-30),to=Math.min(930,Math.max(em+90,xm==null?0:xm+30));
     const r=await sb.functions.invoke('trade-candles',{body:{scrip:t.scripName,date:t.date,from:rpFmt(from),to:rpFmt(to),broker:t.broker||''}});
     const c=r&&r.data&&Array.isArray(r.data.candles)?r.data.candles:null;
     if(r.error||!c||!c.length)RP.cache[t.id]={status:'nodata'};
@@ -3432,6 +3447,8 @@ function rpDraw(){
     const ex=x(R.ei),buy=t.side==='buy',ey=buy?y(c[R.ei][3])+9:y(c[R.ei][2])-9;
     s+=`<path d="${buy?`M${ex} ${ey-6}l5 9h-10z`:`M${ex} ${ey+6}l5 -9h-10z`}" fill="${buy?'var(--green)':'var(--red)'}" stroke="var(--surface)" stroke-width="1"/>`;
   }
+  const xm=rpMin(t.exitTime),xi=xm==null?-1:c.findIndex(k=>rpCandleMin(k[0])>=xm);
+  if(xi>=0&&R.i>=xi&&xi>=st){const px=x(xi),py=y(t.exit);s+=`<circle cx="${px}" cy="${py}" r="5" fill="var(--surface)" stroke="var(--text)" stroke-width="2"/>`}
   const lab=(j,anc)=>`<text x="${x(j)}" y="${H-6}" font-size="9" text-anchor="${anc}" fill="var(--muted)">${rpFmt(rpCandleMin(c[j][0]))}</text>`;
   s+=lab(st,'start');if(R.i-st>20)s+=lab(Math.floor((st+R.i)/2),'middle');if(R.i>st)s+=lab(R.i,'end');
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Trade replay chart">${s}</svg>`;
@@ -3485,8 +3502,8 @@ function replayPage(){
     <div class="k">${fmtD(t.date)} · ${pts>=0?'+':''}${num(pts)} points · Qty ${num(t.qty)}${hasSl?` · ${(pts/risk).toFixed(2)}R vs planned SL`:''}</div>
     <div class="stats" style="margin-top:12px">
       <div class="stat"><div class="k">Entry</div><div class="v">${num(t.entry)}</div><div class="s">${esc(String(t.time||'—').slice(0,5))}</div></div>
-      <div class="stat"><div class="k">Exit</div><div class="v">${num(t.exit)}</div><div class="s">Time not saved</div></div>
-      <div class="stat"><div class="k">Hold time</div><div class="v zero">–</div><div class="s">Needs exit time</div></div>
+      <div class="stat"><div class="k">Exit</div><div class="v">${num(t.exit)}</div><div class="s">${t.exitTime?esc(String(t.exitTime).slice(0,5)):'Time not saved'}</div></div>
+      <div class="stat"><div class="k">Hold time</div>${(()=>{const a=rpMin(t.time),b=rpMin(t.exitTime);return a!=null&&b!=null&&b>=a?`<div class="v">${b-a} min</div>`:`<div class="v zero">–</div><div class="s">Needs exit time</div>`})()}</div>
       <div class="stat"><div class="k">Planned SL / Target</div><div class="v">${t.sl!==''?num(t.sl):'–'} / ${t.target!==''?num(t.target):'–'}</div></div>
     </div>
   </div>
@@ -3707,7 +3724,8 @@ function manualEditCard(d){
       <label class="field"><input type="number" inputmode="numeric" step="1" data-d="qty" placeholder="0" value="${esc(d.qty)}"></label>
       <div class="two">
         <div><div class="lbl">Trade date</div><label class="field"><input type="date" data-d="date" value="${esc(d.date||today())}" max="${today()}"></label></div>
-        <div><div class="lbl">Trade time</div><label class="field"><input type="time" data-d="time" value="${esc(d.time||'')}"></label></div>
+        <div><div class="lbl">Entry time</div><label class="field"><input type="time" data-d="time" value="${esc(d.time||'')}"></label></div>
+        ${S.noXT?'':`<div><div class="lbl">Exit time</div><label class="field"><input type="time" data-d="exitTime" value="${esc(d.exitTime||'')}"></label></div>`}
       </div>
     </div>`;
 }
@@ -3735,6 +3753,7 @@ function editPage(){
     <div>
     <div class="card">
       <div class="hd">${I('pencil',22)}Your journal</div>
+      ${manual||S.noXT?'':`<div class="lbl">Exit time</div><label class="field"><input type="time" data-d="exitTime" value="${esc(d.exitTime||'')}"></label>`}
       <div class="lbl">Setup</div>
       <label class="field"><input data-d="setup" list="setups" placeholder="Setup" value="${esc(d.setup)}"></label>
       <datalist id="setups">${setups.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
@@ -3788,7 +3807,8 @@ function addTradePage(){
       <label class="field"><input type="number" inputmode="numeric" step="1" data-m="qty" placeholder="0" value="${esc(m.qty||'')}"></label>
       <div class="two">
         <div><div class="lbl">Trade date</div><label class="field"><input type="date" data-m="date" value="${esc(m.date||today())}" max="${today()}"></label></div>
-        <div><div class="lbl">Trade time</div><label class="field"><input type="time" data-m="time" value="${esc(m.time||'')}"></label></div>
+        <div><div class="lbl">Entry time</div><label class="field"><input type="time" data-m="time" value="${esc(m.time||'')}"></label></div>
+        ${S.noXT?'':`<div><div class="lbl">Exit time</div><label class="field"><input type="time" data-m="exitTime" value="${esc(m.exitTime||'')}"></label></div>`}
       </div>
       ${S.error?`<div class="err">${S.error}</div>`:''}
     </div>
@@ -3994,7 +4014,6 @@ function render(top=false){
   setLoader(S.busy);
   window.scrollTo(0,top?0:y);
   drawGoogleBtn();
-  animateGaugeNum();
   animateCountUp();
   animateArcs();
   setupScrollReveal();
@@ -4074,7 +4093,7 @@ function openEdit(id){
   const t=S.trades.find(x=>x.id===id);
   if(S.draftShotUrl)URL.revokeObjectURL(S.draftShotUrl);
   S.draftShotBlob=null;S.draftShotUrl=null;
-  S.editId=id;S.draft={setup:t.setup,sl:t.sl,target:t.target,anticipation:t.anticipation,ruleBreak:t.ruleBreak,overTrading:t.overTrading,revenge:t.revenge,maintain:t.maintain,mistake:t.mistake,note:t.note,shot:t.shot,
+  S.editId=id;S.draft={exitTime:String(t.exitTime||'').slice(0,5),setup:t.setup,sl:t.sl,target:t.target,anticipation:t.anticipation,ruleBreak:t.ruleBreak,overTrading:t.overTrading,revenge:t.revenge,maintain:t.maintain,mistake:t.mistake,note:t.note,shot:t.shot,
     ...(t.source==='manual'?{broker:t.broker,scripName:t.scripName,side:t.side,entry:t.entry,exit:t.exit,qty:t.qty,date:t.date,time:String(t.time||'').slice(0,5)}:{})};
   S.sub='edit';S.subFrom='main';
   S.shotReady=false;
@@ -4511,6 +4530,7 @@ async function saveTrade(){
     anticipation:d.anticipation||'no',rule_break:d.ruleBreak||'no',over_trading:d.overTrading||'no',revenge:d.revenge||'no',
     mistake:d.mistake||null,note:d.note||null};
   const md=d.maintain||'yes';
+  if(!S.noXT)row.exit_time=d.exitTime||null;
   if(!S.noMD)row.maintain_discipline=md;
   const manual=t.source==='manual';
   if(manual){
@@ -4536,6 +4556,7 @@ async function saveTrade(){
   if(error||!upd||!upd.length){toast('Could not save: '+(error?(error.message||'error'):'no permission to update'));return render()}
   if(S.draftShotUrl){URL.revokeObjectURL(S.draftShotUrl);S.draftShotUrl=null;}
   S.draftShotBlob=null;
+  if(!S.noXT)t.exitTime=d.exitTime||'';
   Object.assign(t,{setup:d.setup,sl:d.sl,target:d.target,anticipation:d.anticipation,ruleBreak:d.ruleBreak,overTrading:d.overTrading,revenge:d.revenge,maintain:S.noMD?d.maintain:md,mistake:d.mistake,note:d.note});
   if(manual){
     Object.assign(t,{broker:d.broker,scripName:d.scripName.trim(),side:d.side||'buy',entry:+d.entry,exit:+d.exit,qty:+d.qty,date:d.date,time:d.time||''});
@@ -4574,6 +4595,7 @@ async function saveManualTrade(){
     side:m.side||'buy', entry_price:num(m.entry), exit_price:num(m.exit), qty:num(m.qty),
     trade_date:m.date, trade_time:m.time||null
   };
+  if(!S.noXT)row.exit_time=m.exitTime||null;
   const {data,error}=await sb.from('trades').insert(row).select(TRADE_COLS).maybeSingle();
   S.busy=null;
   if(error){toast('Could not save. Try again');return render()}
@@ -4643,6 +4665,7 @@ function act(a,el){
     case 'mside':S.mform.side=el.dataset.v;return render();
     case 'save-manual-trade':return saveManualTrade();
     case 'pg':S.tpage+=+el.dataset.d;return render(true);
+    case 'atab':S.R.analytics.mode=el.dataset.v;return render();
     case 'range-toggle':S.rangeOpen=!S.rangeOpen;return render();
     case 'mis-ai':return misAI();
     case 'mis-expand':S.misExpand=!S.misExpand;return render();
@@ -4655,8 +4678,8 @@ function act(a,el){
     case 'ntdp-open':S.ntdPickMonth=today().slice(0,7);S.ntdPick=true;ovFresh=true;return render();
     case 'ntdp-prev':S.ntdPickMonth=shiftMonth(S.ntdPickMonth,-1);return render();
     case 'ntdp-next':S.ntdPickMonth=shiftMonth(S.ntdPickMonth,1);return render();
-    case 'ntdp-day':{const ds=el.dataset.date,m={...ntdGet()};if(m[ds]){delete m[ds];stSave('ntd',m);render();return toast('No Trade Day removed')}m[ds]={reason:'No Trade Day',note:''};stSave('ntd',m);render();return toast('Marked as No Trade Day')}
-    case 'ntd-open':{const ds=el.dataset.date,ex=ntdGet()[ds];S.ntdDraft={date:ds,reason:ex?ex.reason:NTD_REASONS[0],note:ex?ex.note:''};S.ntdModal=true;ovFresh=true;return render()}
+    case 'ntdp-day':{const ds=el.dataset.date,m={...ntdGet()};if(m[ds]){delete m[ds];stSave('ntd',m);render();return toast('No Trade Day removed')}m[ds]={reason:isWeekend(ds)?'Weekend':'No Trade Day',note:''};stSave('ntd',m);render();return toast('Marked as No Trade Day')}
+    case 'ntd-open':{const ds=el.dataset.date,ex=ntdGet()[ds];S.ntdDraft={date:ds,reason:ex?ex.reason:isWeekend(ds)?'Weekend':'No valid setup',note:ex?ex.note:''};S.ntdModal=true;ovFresh=true;return render()}
     case 'ntd-reason':S.ntdDraft.reason=el.dataset.v;return render();
     case 'ntd-save':{const d=S.ntdDraft,m={...ntdGet()};m[d.date]={reason:d.reason,note:(d.note||'').trim()};stSave('ntd',m);S.ntdModal=false;render();return toast('Marked as No Trade Day')}
     case 'ntd-del':{const m={...ntdGet()};delete m[el.dataset.date];stSave('ntd',m);S.ntdModal=false;render();return toast('No Trade Day removed')}
