@@ -3170,7 +3170,7 @@ function cloudPush(){
     for(const part of [sent.filter(x=>x.k!=='ptj'),sent.filter(x=>x.k==='ptj')]){
       if(!part.length)continue;
       const {error}=await sb.from('user_app_data').upsert(part.map(x=>({user_id:uid,key:x.k,value:x.v,updated_at:new Date().toISOString()})),{onConflict:'user_id,key'});
-      if(error){failed=true;console.error('Cloud backup failed',error);continue}
+      if(error){failed=true;S.syncMsg=(error.message||error.code||'upload error')+(error.code?' ['+error.code+']':'');console.error('Cloud backup failed',error);continue}
       const N=syncMeta(uid);
       part.forEach(x=>{if(N[x.k]&&N[x.k].d===x.d)N[x.k].d=0});
       syncMetaSave(uid,N);
@@ -3182,8 +3182,8 @@ function cloudPush(){
 }
 async function cloudFetch(uid){
   try{
-    const q=sb.from('user_app_data').select('key,value').eq('user_id',uid).then(r=>r.error?null:(r.data||[]),()=>null);
-    return await Promise.race([q,new Promise(res=>setTimeout(()=>res(null),8000))]);
+    const q=sb.from('user_app_data').select('key,value').eq('user_id',uid).then(r=>{if(r.error){S.syncMsg='download: '+(r.error.message||r.error.code);return null}return r.data||[]},e=>{S.syncMsg='download: '+((e&&e.message)||'network error');return null});
+    return await Promise.race([q,new Promise(res=>setTimeout(()=>{S.syncMsg='download: timeout (8s)';res(null)},8000))]);
   }catch(e){return null}
 }
 /* First sync of a phone that already has its own data: keep both where possible */
@@ -3240,7 +3240,7 @@ async function cloudRefresh(){
 function syncText(){
   if(!S.user)return '';
   const M=syncMeta(S.user.id),waiting=SYNC_KEYS.some(k=>M[k]&&M[k].d);
-  return S.syncErr||waiting?'Cloud backup pending. Your data is on this phone and will upload when connected.':'Cloud backup is on. These settings are saved to your account.';
+  return S.syncErr||waiting?'Cloud backup pending. Your data is on this phone and will upload when connected.'+(S.syncMsg?' ('+S.syncMsg+')':''):'Cloud backup is on. These settings are saved to your account.';
 }
 function syncPaint(){const el=document.getElementById('syncnote');if(el)el.textContent=syncText()}
 window.addEventListener('online',()=>cloudRefresh());
