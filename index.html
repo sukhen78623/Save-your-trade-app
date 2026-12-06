@@ -704,10 +704,10 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 .rp-seek::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:7px;border-radius:50%;background:#fff;border:2px solid var(--rp-ac);box-shadow:0 0 0 5px rgba(79,143,90,.22)}
 .rp-seek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--rp-ac);box-shadow:0 0 0 5px rgba(79,143,90,.22)}
 .rp-seek::-moz-range-track{background:transparent}
-.rp-res{padding:16px}
-.rp-big{font-size:32px;font-weight:700;line-height:1.15;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.rp-res{padding:14px 16px}
+.rp-big{font-size:22px;font-weight:700;line-height:1.15;margin:2px 0 6px;font-variant-numeric:tabular-nums}
 .rp-big.pos{color:var(--green)}.rp-big.neg{color:var(--red)}
-.rp-meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted)}
+.rp-meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted)}
 .rp-rr{position:relative;height:8px;margin:18px 8px 8px;border-radius:99px}
 .rp-rr span,.rp-rr i,.rp-rr b,.rp-rr em{position:absolute;display:block}
 .rp-rr span{top:0;bottom:0}
@@ -724,6 +724,22 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 .rp-kv span{color:var(--muted)}
 .rp-kv b{font-weight:600;text-align:right;overflow-wrap:anywhere}
 .rp-note{padding:12px 0;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid var(--line)}
+.rp-bar{margin-top:10px;padding:10px 12px 8px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.rp-bar .rp-track{display:block;flex:none;width:calc(100% - 18px);margin:0 9px 6px;height:22px;min-width:0}
+.rp-bar .rp-rail{top:9px;height:4px;transition:height .15s,top .15s}
+.rp-bar .rp-track:hover .rp-rail,.rp-bar .rp-track:active .rp-rail{top:8px;height:6px}
+.rp-bar .rp-dot{top:5px;width:12px;height:12px;margin-left:-6px;border:2px solid var(--surface2)}
+.rp-bar .rp-seek{height:22px}
+.rp-bar .rp-seek::-webkit-slider-runnable-track{height:22px}
+.rp-bar .rp-seek::-webkit-slider-thumb{width:14px;height:14px;margin-top:4px;box-shadow:0 0 0 4px rgba(79,143,90,.25)}
+.rp-row{display:flex;align-items:center;gap:2px}
+.rp-ib{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--text);flex:none}
+.rp-ib:active{background:var(--hero-stat)}
+.rp-ib.play{width:44px;height:44px}
+.rp-ib.play svg{fill:currentColor;width:26px;height:26px}
+.rp-row .rp-time{margin:0 0 0 8px;font-size:12.5px;font-weight:600;color:var(--text);min-width:0;white-space:nowrap}
+.rp-sp{flex:1}
+.rp-spd{height:28px;min-width:40px;padding:0 10px;border-radius:99px;border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--text)}
 /* learn tiles and toast: app palette */
 .lg{display:flex;flex-direction:column;gap:12px}
 .lg-c{display:block;width:100%;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);text-align:left;color:var(--text);text-decoration:none;font:inherit;cursor:pointer;transition:transform .12s,border-color .15s}
@@ -3660,7 +3676,7 @@ function rpAgg(base,tf){
   return o;
 }
 function rpIdxAt(c,min){let r=0;for(let j=0;j<c.length;j++){if(rpCandleMin(c[j][0])<=min)r=j;else break}return r}
-function rpStartIdx(R){return Math.max(0,R.ei-(R.tf===1?10:5))}
+function rpStartIdx(R){return Math.max(0,R.ei-(R.tf===1?8:3))}
 function rpSetTf(R,t,tf){
   const cm=rpCandleMin(R.c[R.i][0]);
   R.tf=tf;R.c=rpAgg(R.base,tf);R.ei=rpIdxAt(R.c,rpMin(t.time));R.i=rpIdxAt(R.c,cm);
@@ -3672,7 +3688,7 @@ async function rpLoad(t){
   if(em==null){RP.cache[t.id]={status:'notime'};return}
   RP.cache[t.id]={status:'loading'};
   try{
-    const xm=rpMin(t.exitTime),from=555,to=Math.min(930,Math.max(em+120,xm==null?0:xm+30));
+    const xm=rpMin(t.exitTime),from=Math.max(555,em-12),to=Math.min(930,xm==null?em+30:Math.max(xm,em)+8);
     const r=await sb.functions.invoke('trade-candles',{body:{scrip:t.scripName,date:t.date,from:rpFmt(from),to:rpFmt(to),broker:t.broker||''}});
     const c=r&&r.data&&Array.isArray(r.data.candles)?r.data.candles:null;
     if(r.error||!c||!c.length)RP.cache[t.id]={status:'nodata'};
@@ -3738,7 +3754,7 @@ function rpDraw(){
   s+=`<text x="${L+6}" y="16" font-size="11" fill="var(--muted)"><tspan font-weight="700" fill="var(--text)">${esc(t.scripName||'')}</tspan> · ${R.tf}m</text>`;
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Trade replay chart">${s}</svg>`;
   const cur=c[R.i],tl=document.getElementById('rptime'),pb=document.getElementById('rpplay'),sl=document.getElementById('rpseek'),sp=document.getElementById('rpspeed');
-  if(tl)tl.textContent=rpFmt(rpCandleMin(cur[0]));
+  if(tl)tl.textContent=rpFmt(rpCandleMin(cur[0]))+' / '+rpFmt(rpCandleMin(c[n-1][0]));
   const pc=j=>(n>1?j/(n-1)*100:0)+'%',fl=document.getElementById('rpfill'),d1=document.getElementById('rpden'),d2=document.getElementById('rpdex');
   if(fl)fl.style.width=pc(R.i);
   if(d1)d1.style.left=pc(R.ei);
@@ -3780,20 +3796,16 @@ function replayPage(){
   let chart;
   const tfH=R.status==='ready'?`<div class="rp-tf">${[1,3,5,15].map(v=>`<button class="rp-tfb${R.tf===v?' on':''}" data-act="rp-tf" data-v="${v}" aria-label="${v} minute candles">${v}m</button>`).join('')}</div>`:'';
   if(R.status==='ready')chart=`<div id="rpchart" class="rp-chart"></div>
-    <div class="rp-player">
-      <button class="rp-b main" id="rpplay" data-act="rp-play" aria-label="Play or pause"></button>
-      <button class="rp-b" data-act="rp-reset" aria-label="Restart">${I('repeat',19)}</button>
-      <div class="rp-time" id="rptime"></div>
-      <div class="rp-track">
-        <div class="rp-rail"><i id="rpfill"></i></div>
-        <b class="rp-dot" id="rpden"></b><b class="rp-dot x" id="rpdex"></b>
-        <input type="range" id="rpseek" class="rp-seek" min="0" max="${R.c.length-1}" value="${R.i}" data-rp="seek" aria-label="Seek">
+    <div class="rp-bar">
+      <div class="rp-track"><div class="rp-rail"><i id="rpfill"></i></div><b class="rp-dot" id="rpden"></b><b class="rp-dot x" id="rpdex"></b><input type="range" id="rpseek" class="rp-seek" min="0" max="${R.c.length-1}" value="${R.i}" data-rp="seek" aria-label="Seek"></div>
+      <div class="rp-row">
+        <button class="rp-ib" data-act="rp-prev" aria-label="Back one candle">${I('back',20)}</button>
+        <button class="rp-ib play" id="rpplay" data-act="rp-play" aria-label="Play or pause"></button>
+        <button class="rp-ib" data-act="rp-next" aria-label="Forward one candle">${I('chev',20)}</button>
+        <span class="rp-time" id="rptime"></span><span class="rp-sp"></span>
+        <button class="rp-spd" id="rpspeed" data-act="rp-speed" aria-label="Speed">1x</button>
+        <button class="rp-ib" data-act="rp-reset" aria-label="Restart">${I('repeat',19)}</button>
       </div>
-    </div>
-    <div class="rp-player" style="justify-content:center;padding:0">
-      <button class="rp-b" data-act="rp-prev" aria-label="Back one candle">${I('back',20)}</button>
-      <button class="rp-b sp" id="rpspeed" data-act="rp-speed" aria-label="Speed">1x</button>
-      <button class="rp-b" data-act="rp-next" aria-label="Forward one candle">${I('chev',20)}</button>
     </div>
     <div class="k" id="rpnote" style="margin-top:8px">${R.tf}-minute candles. Replay starts a few candles before your entry.</div>`;
   else chart=`<div class="empty">${R.status==='loading'?'Loading chart…':R.status==='notime'?'This trade has no entry time, so it can’t be placed on a chart.':/\d(CE|PE)$/.test(String(t.scripName||'').toUpperCase().replace(/\s+/g,''))?'Chart data isn’t available for this option. Expired option contracts often have no chart data.':'Chart data isn’t available for this trade yet.'}</div>`;
