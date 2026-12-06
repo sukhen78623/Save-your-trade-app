@@ -736,6 +736,7 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 .lg-tx b{font-size:16px;font-weight:500;letter-spacing:-.005em}
 .lg-p{font-size:12.5px;line-height:1.5;color:var(--muted)}
 .lg-arrow{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--green-bg);color:var(--green-d)}
+@media(min-width:768px){.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,360px));gap:18px;justify-content:start}.lg-art{height:132px}.lg-art svg{height:100%}}
 .lg-s-surf{fill:var(--surface);stroke:var(--line)}
 .lg-s-g{fill:var(--green)}.lg-s-r{fill:var(--red)}
 .lg-s-gl{stroke:var(--green);fill:none}.lg-s-ln{fill:var(--line)}
@@ -761,7 +762,7 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 
 /* ===== Welcome tour (new users) ===== */
 #tour{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(9,13,10,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:tFade .4s both;font-family:'Plus Jakarta Sans',var(--font)}
-.t-card{position:relative;width:100%;max-width:410px;max-height:calc(100dvh - 28px);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:30px;box-shadow:0 34px 90px rgba(0,0,0,.4);overflow:hidden;animation:tCardIn .7s cubic-bezier(.2,.9,.25,1.08) both}
+.t-card{position:relative;width:100%;max-width:430px;max-height:calc(100dvh - 28px);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:26px;box-shadow:0 34px 90px rgba(0,0,0,.4);overflow:hidden;animation:tCardIn .7s cubic-bezier(.2,.9,.25,1.08) both}
 .t-card::before{content:'';position:absolute;inset:-40% -20% auto -20%;height:70%;background:radial-gradient(closest-side,var(--green-bg),transparent);pointer-events:none;animation:tGlow 6s ease-in-out infinite alternate}
 .t-top{position:relative;display:flex;align-items:center;gap:14px;padding:18px 20px 6px}
 .t-segs{flex:1;display:flex;gap:5px}
@@ -773,30 +774,42 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 .t-slide{--a:var(--green)}
 .t-stage[data-dir=n] .t-slide{animation:tInN .55s cubic-bezier(.2,.8,.2,1) both}
 .t-stage[data-dir=b] .t-slide{animation:tInB .55s cubic-bezier(.2,.8,.2,1) both}
-.t-art{position:relative;height:150px;margin-bottom:16px;border-radius:22px;border:1px solid var(--line);background:var(--surface2);background:radial-gradient(120% 120% at 50% 0%,color-mix(in srgb,var(--a) 18%,var(--surface)),var(--surface2));overflow:hidden}
+.t-art{position:relative;height:176px;margin-bottom:16px;border-radius:22px;border:1px solid var(--line);background:var(--surface2);background:linear-gradient(120deg,color-mix(in srgb,var(--a) 22%,transparent) 0%,transparent 75%),var(--surface2);overflow:hidden}
 .t-svg{display:block;width:100%;height:100%}
-.t-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--a);background:var(--green-bg);background:color-mix(in srgb,var(--a) 13%,transparent);padding:5px 11px;border-radius:99px;animation:tUp .5s .12s both}
-.t-h{font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.02em;margin:10px 0 8px;color:var(--text);animation:tUp .55s .18s both}
+.t-tagrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.t-new{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;letter-spacing:.08em;color:#fff;background:var(--a);padding:4px 9px;border-radius:99px;animation:tNew 2s ease-in-out infinite}
+.t-new svg{width:11px;height:11px}
+@keyframes tNew{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--a) 50%,transparent)}50%{box-shadow:0 0 0 6px transparent}}
+.t-hi{display:inline-block;vertical-align:-3px;color:var(--green);margin-left:4px}
+.t-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--a);background:var(--green-bg);background:color-mix(in srgb,var(--a) 13%,transparent);padding:5px 11px;border-radius:99px;animation:tUp .5s .12s both}
+.t-h{font-size:25px;line-height:1.2;font-weight:800;letter-spacing:-.02em;margin:10px 0 8px;color:var(--text);animation:tUp .55s .18s both}
 .t-p{font-size:14.5px;line-height:1.6;color:var(--muted);margin:0 0 6px;animation:tUp .55s .26s both}
-.t-how{margin-top:14px;padding:14px 14px 6px;border-radius:18px;background:var(--surface2);border:1px solid var(--line);animation:tUp .55s .34s both}
+.t-how{margin-top:14px;padding:0;background:none;border:0;animation:tUp .55s .34s both}
 .t-how-h{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
 .t-how ol{list-style:none;margin:0;padding:0}
-.t-how li{display:flex;gap:12px;align-items:flex-start;margin-bottom:11px;font-size:13.5px;line-height:1.45;color:var(--text);animation:tUp .5s both;animation-delay:calc(.42s + var(--d)*.12s)}
-.t-how li>b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;background:var(--a)}
+.t-how li{display:flex;gap:12px;align-items:center;margin-bottom:8px;padding:11px 13px;border-radius:16px;background:var(--surface2);border:1px solid var(--line);font-size:13.5px;line-height:1.45;color:var(--text);animation:tUp .5s both;animation-delay:calc(.42s + var(--d)*.12s)}
+.t-how li>b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;background:var(--a)}
 .t-how li span b{font-weight:700;color:var(--a)}
-@media (max-height:720px){.t-art{height:118px;margin-bottom:12px}.t-h{font-size:22px;margin:8px 0 6px}.t-p{font-size:14px;line-height:1.5}.t-how{margin-top:10px}.t-center .t-art{height:150px}}
+@media (max-height:720px){.t-art{height:128px;margin-bottom:12px}.t-h{font-size:22px;margin:8px 0 6px}.t-p{font-size:14px;line-height:1.5}.t-how{margin-top:10px}.t-center .t-art{height:150px}}
 .t-note{margin:2px 0 12px;font-size:12px;color:var(--muted);animation:tUp .5s .85s both}
 .t-center{text-align:center}
 .t-center .t-art{background:none;border:0;height:170px;overflow:visible}
 .t-center .t-h{font-size:27px;margin-top:2px}
 .t-wave{display:inline-block;transform-origin:70% 70%;animation:tWave 1.8s 1s ease-in-out infinite}
 .t-foot{position:relative;display:flex;gap:10px;padding:14px 22px 22px;animation:tUp .5s .3s both}
-.t-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 18px;border:0;border-radius:16px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;color:var(--on-green);background:linear-gradient(135deg,var(--mark-a),var(--mark-b));box-shadow:0 10px 24px -8px var(--t-glow);transition:transform .15s}
+.t-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 18px;border:0;border-radius:16px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;color:var(--on-green);background:linear-gradient(135deg,var(--mark-a),var(--mark-b));box-shadow:0 10px 24px -8px var(--t-glow);transition:transform .15s}
 .t-btn:active{transform:scale(.97)}
-.t-btn.ghost{flex:none;color:var(--text);background:var(--surface2);border:1px solid var(--line);box-shadow:none}
+.t-btn.ghost{flex:none;min-width:56px;color:var(--text);background:var(--surface2);border:1px solid var(--line);box-shadow:none}
 .t-btn.big{animation:tBtnPulse 2.2s 1.2s ease-in-out infinite}
 .t-btn svg{flex:none}
 /* illustrations */
+.t-cd{transform-box:fill-box;transform-origin:50% 100%;animation:tCd 4s cubic-bezier(.3,.8,.3,1) infinite;animation-delay:calc(var(--n)*.18s)}
+.t-cd.up{fill:var(--a)}.t-cd.dn{fill:var(--red)}
+@keyframes tCd{0%{transform:scaleY(0);opacity:0}18%,86%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+.t-scrub{animation:tScrub 4s ease-in-out infinite}
+@keyframes tScrub{0%{transform:translateX(0)}85%,100%{transform:translateX(150px)}}
+.t-pulse{transform-box:fill-box;transform-origin:center;animation:tPulse 1.6s ease-in-out infinite}
+@keyframes tPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
 .t-box{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
 .t-box.a{stroke:var(--a)}
 .t-ic{color:var(--a)}
@@ -4839,6 +4852,10 @@ const TOUR=[
    s:['Tap <b>Connect with broker</b> on your dashboard','Choose your broker and log in to it','Open the <b>Trades</b> tab and tap <b>Sync / Fetch Trades</b>','No broker? Tap <b>+</b> in the Trades tab to add a trade by hand'],note:'live',art:'sync'},
   {k:'f',a:'#3b7bd1',h:'Every trade has a story',p:'Write why you took a trade and what you learned from it. Your notes stay saved with each trade.',
    s:['Open any trade from the <b>Trades</b> tab','Add your setup, stop loss, target and notes','Mark your mistakes and attach a screenshot'],art:'journal'},
+  {k:'f',a:'#e0652b',nw:1,h:'Trade Replay',p:'Watch your own trade again, candle by candle, and see exactly where you entered, exited and what you could do better.',
+   s:['Open a trade, or tap <b>My trade replay</b> from Home','Press play or drag the slider through the candles','See your entry, exit, stop loss, target and <b>R:R</b>'],art:'replay'},
+  {k:'f',a:'#0e9f8e',nw:1,h:'Paper Trading',p:'Practise with virtual money on live prices. No real order is ever sent, so you can learn without risking a rupee.',
+   s:['Open <b>Paper trading</b> from Home, then tap <b>New trade</b>','Pick a stock or Nifty/BankNifty option, then Buy or Sell','Set SL and target, review in <b>Ledger</b>, add to your journal'],art:'paper'},
   {k:'f',a:'#c98a1b',h:'Your rules, your discipline',p:'Set your own daily limits. We never block you. We simply keep count and show your discipline score.',
    s:['Open <b>Settings</b>, then <b>Discipline rules</b>','Set max trades, max loss and more','Trades that cross a limit are flagged for you'],art:'rules'},
   {k:'f',a:'#2a9d8f',h:'Set a goal and chase it',p:'Pick a profit target for a week, a month or your own dates, and watch your progress fill up.',
@@ -4851,6 +4868,18 @@ const TOUR=[
 ];
 function tourArt(n){
   const T=(c)=>`<svg class="t-svg" viewBox="0 0 320 150" aria-hidden="true">${c}</svg>`;
+  if(n==='replay'){
+    const c=[[40,70,30,'up'],[66,60,26,'dn'],[92,66,38,'up'],[118,52,34,'up'],[144,44,30,'dn'],[170,48,40,'up'],[196,34,34,'up'],[222,28,30,'up']];
+    return T(`<path d="M20 118H300" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/>`+c.map((v,k)=>`<g><path d="M${v[0]+7} ${v[1]-8}V${v[1]+v[2]+8}" stroke="${v[3]==='up'?'var(--a)':'var(--red)'}" stroke-width="2" stroke-linecap="round"/><rect class="t-cd ${v[3]}" style="--n:${k}" x="${v[0]}" y="${v[1]}" width="14" height="${v[2]}" rx="4"/></g>`).join('')+
+    `<g class="t-float"><rect class="t-pill" x="14" y="26" width="84" height="24" rx="12"/><text class="t-pilltx" x="56" y="42">Buy @ 245.5</text></g>
+     <g class="t-float f2"><rect class="t-pill" x="236" y="10" width="76" height="24" rx="12"/><text class="t-pilltx" x="274" y="26">Sell @ 251</text></g>
+     <rect x="30" y="134" width="190" height="6" rx="3" fill="var(--line)"/><g class="t-scrub"><circle class="t-pulse" cx="30" cy="137" r="7" fill="var(--a)"/></g>
+     <circle cx="270" cy="132" r="14" fill="var(--a)"/><g transform="translate(262 124)" style="color:#fff">${I('play',16)}</g>`);
+  }
+  if(n==='paper')return T(`<path class="t-pathbg" d="M24 122C80 122 100 90 150 84S230 54 296 30"/><path class="t-path" d="M24 122C80 122 100 90 150 84S230 54 296 30"/>
+    <g class="t-float"><rect class="t-pill" x="20" y="22" width="108" height="28" rx="14"/><text class="t-pilltx" x="74" y="40">₹10,000 virtual</text></g>
+    <g class="t-float f2"><rect x="194" y="104" width="52" height="28" rx="10" fill="var(--a)"/><text x="220" y="122" fill="#fff" font-size="11" font-weight="800" text-anchor="middle" font-family="inherit">BUY</text><rect x="252" y="104" width="52" height="28" rx="10" fill="var(--red)"/><text x="278" y="122" fill="#fff" font-size="11" font-weight="800" text-anchor="middle" font-family="inherit">SELL</text></g>
+    <g><rect x="14" y="108" width="100" height="22" rx="11" fill="none" stroke="var(--a)" stroke-width="1.5" stroke-dasharray="4 4"/><text class="t-pilltx" x="64" y="123" style="fill:var(--a)">PAPER TRADE</text></g>`);
   if(n==='sync')return T(`<rect class="t-box" x="12" y="38" width="86" height="74" rx="18"/><g class="t-ic" transform="translate(41 56)">${I('bank',32)}</g><text class="t-lbl" x="55" y="102" text-anchor="middle">Broker</text>
     <path class="t-dash" d="M108 75H214"/><circle class="t-pkt p1" cx="106" cy="75" r="5"/><circle class="t-pkt p2" cx="106" cy="75" r="5"/><circle class="t-pkt p3" cx="106" cy="75" r="5"/>
     <rect class="t-box a" x="222" y="38" width="86" height="74" rx="18"/><rect class="t-row r1" x="236" y="54" width="58" height="10" rx="5"/><rect class="t-row r2" x="236" y="71" width="58" height="10" rx="5"/><rect class="t-row r3" x="236" y="88" width="58" height="10" rx="5"/>`);
@@ -4888,19 +4917,19 @@ function tourStage(i){
   if(t.k==='welcome'){
     const sp=[['12%','22%','#d9a441','0s'],['84%','18%','#3b7bd1','.5s'],['20%','74%','#e04376','1s'],['80%','70%','#7a5bd1','1.5s'],['50%','4%','#2a9d8f','.8s'],['92%','46%','#4f8f5a','1.2s'],['6%','48%','#4f8f5a','.3s']];
     return `<div class="t-slide t-center"><div class="t-art t-welcome"><div class="t-rings"><span></span><span></span><span></span></div><div class="t-logo">${logoMark(92,'t')}</div>${sp.map(s=>`<b class="t-spk" style="left:${s[0]};top:${s[1]};--c:${s[2]};--dl:${s[3]}"></b>`).join('')}</div>
-      <h2 class="t-h">Welcome${nm?`, ${nm}`:''} <span class="t-wave">👋</span></h2>
+      <h2 class="t-h">Welcome${nm?`, ${nm}`:''}<span class="t-hi">${I('sparkle',24)}</span></h2>
       <p class="t-p">Really glad to see you here.</p>
       <p class="t-p">Wait, let me show you around and what you can do here. It takes just a minute.</p></div>`;
   }
   if(t.k==='end'){
     return `<div class="t-slide t-center"><div class="t-art t-done"><div class="okc">${checkSvg(96)}</div>${tourConfetti()}</div>
       <h2 class="t-h">You're all set${nm?`, ${nm}`:''}!</h2>
-      <p class="t-p">That's the whole tour. The best way to begin is to connect your broker, and your trades will show up on their own.</p>
-      <p class="t-p">Happy journaling! 💚</p></div>`;
+      <p class="t-p">That's the whole tour. Connect your broker to see trades on their own, or try Paper Trading to practise with virtual money.</p>
+      <p class="t-p">Happy journaling!<span class="t-hi">${I('check',16)}</span></p></div>`;
   }
   const note=t.note==='live'?`<div class="t-note">Live now: ${LIVE_BROKERS.join(', ')}</div>`:'';
   return `<div class="t-slide" style="--a:${t.a}"><div class="t-art">${tourArt(t.art)}</div>
-    <span class="t-tag">Feature ${i} of ${TOUR.length-2}</span>
+    <div class="t-tagrow"><span class="t-tag">Feature ${i} of ${TOUR.length-2}</span>${t.nw?`<span class="t-new">${I('sparkle',11)}NEW</span>`:''}</div>
     <h2 class="t-h">${t.h}</h2><p class="t-p">${t.p}</p>
     <div class="t-how"><div class="t-how-h">How it works</div><ol>${t.s.map((x,k)=>`<li style="--d:${k}"><b>${k+1}</b><span>${x}</span></li>`).join('')}</ol></div>${note}</div>`;
 }
