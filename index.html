@@ -1062,7 +1062,16 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 .vtog{width:max-content;margin:0 auto 10px;gap:2px;padding:2px;border-radius:99px}
 .vtog button{flex:none;min-width:72px;height:28px;padding:0 14px;border-radius:99px;font-size:12px}
 .ptx-flag{width:max-content;max-width:100%;margin:0 auto 12px;padding:4px 14px;border-radius:99px;font-size:10px;text-align:center}
+.ins-h{display:flex;align-items:center;margin-bottom:8px}
+.ins-h b{flex:1;font-size:15px;font-weight:500}
+.ins-h button{color:var(--muted);display:grid;place-items:center;width:32px;height:32px}
+.ins-s{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:13px}
+.ins-s:first-of-type{border-top:0}
+.ins-n{width:26px;height:26px;border-radius:50%;background:var(--green-bg);color:var(--green-d);display:grid;place-items:center;font-size:12px;font-weight:500;flex:none}
+.ins-s .t{flex:1}
+.ins-s svg{color:var(--green)}
 </style>
+<script>window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__sytInst=e;try{window.dispatchEvent(new Event('syt-inst'))}catch(x){}});</script>
 <script>try{if(sessionStorage.getItem('syt-splash'))document.documentElement.className+=' sp-skip';else sessionStorage.setItem('syt-splash','1')}catch(e){}</script>
 <style id="sp-css">
 #splash{position:fixed;inset:0;z-index:9000;background:var(--bg,#111314);display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .45s ease}
@@ -1250,6 +1259,7 @@ const ICONS={
   navAnalytics:'<path d="M3.5 3.5v17h17"/><path d="m7.5 15 3.5-4.5 3 2.5 5-6.5"/><path d="M15.5 6.5H19V10"/>',
   navSettings:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>'
 };
+Object.assign(ICONS,{download:'<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19h14"/>',share:'<path d="M12 15V4M8 8l4-4 4 4M6 12v7h12v-7"/>',addsq:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',dots:'<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>'});
 const I=(n,s=22)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||''}</svg>`;
 const logoMark=(s=72,uid='')=>{const an=s>=40;return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" role="img" aria-label="Save Your Trade" class="tjm${an?' tja':''}"><defs><linearGradient id="tjg${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--mark-a)"/><stop offset="1" style="stop-color:var(--mark-b)"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#tjg${uid})"/><path d="M22 11H42Q45 11 45 14V53L32 43.5L19 53V14Q19 11 22 11Z" fill="#fff" fill-opacity=".97"/><path class="tj-line" d="M25 35L30.5 29.5L34.5 33L40 25.5" fill="none" stroke="var(--mark-b)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="30" stroke-dashoffset="0"/></svg>`};
 const checkSvg=s=>`<svg viewBox="0 0 52 52" width="${s}" height="${s}"><circle class="okring" cx="26" cy="26" r="23" fill="none" stroke="var(--green)" stroke-width="3"/><path class="okchk" d="M15 27l8 8 14-16" fill="none" stroke="var(--green)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -3675,6 +3685,11 @@ function settingsPage(){
     ${li('card','Subscription','sub-subscription',subLabel())}
     ${li('refresh',`Connect with broker${S.connected?`<span class="lsub">${S.broker?bIcon(S.broker,18):'<span class="dot"></span>'}${esc(S.broker||'Broker')} Connected</span>`:''}`,'sheet')}
   </div>
+  <div class="sec">App</div>
+  <div class="list">
+    ${instShow()?`<button class="li" data-act="install-app">${I('download',22)}<span class="grow">Install app<span class="lsub" style="color:var(--muted);font-weight:400">Open from your home screen</span></span><span class="r" style="color:var(--green-d);background:var(--green-bg);padding:5px 12px;border-radius:99px;font-weight:500">Install</span></button>`:''}
+    ${li('sparkle','Welcome tour','tour-open')}
+  </div>
   <div class="sec">Trading discipline</div>
   <div class="list">
     ${li('shield','Discipline rules','sub-rules',`<span class="r">${RL_DEF.filter(r=>rlGet()[r[0]]).length?RL_DEF.filter(r=>rlGet()[r[0]]).length+' active':'Not set'}</span>`)}
@@ -3688,7 +3703,6 @@ function settingsPage(){
     ${li('file','Terms and conditions','sub-terms')}
     ${li('db','User data management','sub-data')}
     ${li('shield','Privacy and policy','sub-privacy')}
-    ${li('sparkle','Welcome tour','tour-open')}
     ${li('info','About us','sub-about')}
     ${li('phone','Contact us','sub-contact')}
   </div>
@@ -4897,6 +4911,30 @@ function logoutView(fresh){
 }
 
 
+/* ---------- Install app (PWA) ---------- */
+const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}catch(e){return false}};
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAndroid=()=>/android/i.test(navigator.userAgent);
+function instShow(){return !isStandalone()&&(!!window.__sytInst||isIOS()||isAndroid())}
+function instView(fresh){
+  const st=(n,t,ic)=>`<div class="ins-s"><span class="ins-n">${n}</span><span class="t">${t}</span>${I(ic,20)}</div>`;
+  const steps=isIOS()
+    ?st(1,'Tap the Share button','share')+st(2,'Choose Add to Home Screen','addsq')+st(3,'Tap Add','check')
+    :st(1,'Open the browser menu','dots')+st(2,'Choose Install app or Add to Home screen','download')+st(3,'Tap Install','check');
+  return `<div class="ov ${fresh?'fresh':''}" data-act="close-ov"><div class="sheet" data-act="stop"><div class="ins-h"><b>Install Save Your Trade</b><button data-act="close-ov-btn" aria-label="Close">${I('x',18)}</button></div>${steps}</div></div>`;
+}
+async function doInstall(){
+  const e=window.__sytInst;
+  if(e){
+    window.__sytInst=null;
+    try{e.prompt();await e.userChoice}catch(x){S.instModal=true}
+    return render();
+  }
+  S.instModal=true;render(true);
+}
+window.addEventListener('syt-inst',()=>{try{if(document.querySelector('.setwrap'))render()}catch(e){}});
+window.addEventListener('appinstalled',()=>{try{window.__sytInst=null;S.instModal=false;render()}catch(e){}});
+
 /* ---------- Welcome tour (new users) ----------
    Opens once for a brand-new account (created in the last 14 days). "Seen" is remembered in this browser
    and in the account itself (tour_seen), so it does not come back on another phone. Settings has a button to watch it again. */
@@ -5046,6 +5084,7 @@ function render(top=false){
   if(S.ntdPick)html+=ntdPickView(fresh);
   if(S.changeModal)html+=changeBrokerView(fresh);
   if(S.goalConfirm)html+=goalConfirmView(fresh);
+  if(S.instModal)html+=instView(fresh);
   if(S.tour!=null&&S.user)html+=tourView();
   try{document.body.style.overflow=(S.tour!=null&&S.user)?'hidden':''}catch(e){}
   app.classList.toggle('enter',top);
@@ -5135,12 +5174,12 @@ const HN={ids:[],keys:[],n:-1,id:'',busy:false};
 let hnSeq=0;
 const hnUid=()=>Date.now().toString(36)+'-'+(++hnSeq);
 function hnKey(){
-  const ov=(S.tour!=null&&S.user)?'tour':S.shotView?'shot':S.logoutModal?'logout':S.delModal?'del':S.ntdModal?'ntd':S.ntdPick?'ntdpick':S.changeModal?'chg':S.goalConfirm?'goalc':(S.sheet&&!S.conn)?'sheet':'';
+  const ov=(S.tour!=null&&S.user)?'tour':S.shotView?'shot':S.logoutModal?'logout':S.delModal?'del':S.ntdModal?'ntd':S.ntdPick?'ntdpick':S.changeModal?'chg':S.goalConfirm?'goalc':S.instModal?'inst':(S.sheet&&!S.conn)?'sheet':'';
   return [S.user?1:0,S.user?S.tab:S.authMode,S.sub||'',S.sub==='replay'?S.replayId:'',ov].join('|');
 }
 function hnSnap(){return {u:S.user?1:0,tab:S.tab,sub:S.sub||null,rid:S.replayId,rf:S.rpFrom,sf:S.subFrom,am:S.authMode}}
 function hnClose(){
-  S.sheet=false;S.goalConfirm=false;S.logoutModal=false;S.delModal=false;S.shotView=null;S.ntdModal=false;S.ntdPick=false;S.changeModal=false;
+  S.sheet=false;S.goalConfirm=false;S.logoutModal=false;S.delModal=false;S.shotView=null;S.ntdModal=false;S.ntdPick=false;S.changeModal=false;S.instModal=false;
   if(S.tour!=null){S.tour=null;try{tourMark()}catch(e){}}
 }
 function hnSync(){
@@ -5778,7 +5817,8 @@ function act(a,el){
     case 'fetch-trades':return fetchTrades();
     case 'view-shot':S.shotView=el.dataset.url;ovFresh=true;return render();
     case 'stop':return;
-    case 'close-ov':case 'close-ov-btn':if(S.conn)return;if(S.changeModal){S.changeModal=false;return render()}S.sheet=false;S.goalConfirm=false;S.logoutModal=false;S.delModal=false;S.shotView=null;S.ntdModal=false;S.ntdPick=false;return render();
+    case 'install-app':return doInstall();
+    case 'close-ov':case 'close-ov-btn':if(S.conn)return;if(S.changeModal){S.changeModal=false;return render()}S.sheet=false;S.goalConfirm=false;S.logoutModal=false;S.delModal=false;S.shotView=null;S.ntdModal=false;S.ntdPick=false;S.instModal=false;return render();
     case 'broker':{
       const b=el.dataset.b;
       if(!LIVE_BROKERS.includes(b))return toast(b+' will be connected later');
