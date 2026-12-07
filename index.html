@@ -4369,11 +4369,17 @@ function ptChartLines(){
 function ptChartStyle(){
   const cs=getComputedStyle(document.documentElement),g=n=>(cs.getPropertyValue(n)||'').trim(),line=g('--line')||'#e5e7e5',mu=g('--muted')||'#7a857b',UP=g('--green')||'#4f8f5a',DN=g('--red')||'#c0392f';
   PC.sig='';
+  const gl=/^#[0-9a-f]{6}$/i.test(line)?line+'55':line;
   try{PC.chart.setStyles({
-    grid:{horizontal:{color:/^#[0-9a-f]{6}$/i.test(line)?line+'59':line},vertical:{color:/^#[0-9a-f]{6}$/i.test(line)?line+'59':line}},
-    candle:{bar:{upColor:UP,noChangeColor:mu,downColor:DN,upBorderColor:UP,downBorderColor:DN,upWickColor:UP,downWickColor:DN},priceMark:{last:{upColor:UP,downColor:DN,text:{borderRadius:4}}},tooltip:{text:{color:mu}}},
-    xAxis:{axisLine:{color:line},tickLine:{color:line},tickText:{color:mu}},
-    yAxis:{axisLine:{color:line},tickLine:{color:line},tickText:{color:mu}},
+    grid:{horizontal:{show:true,style:'dashed',dashedValue:[2,4],color:gl},vertical:{show:false}},
+    candle:{
+      bar:{upColor:UP,noChangeColor:mu,downColor:DN,upBorderColor:UP,downBorderColor:DN,upWickColor:UP,downWickColor:DN},
+      priceMark:{high:{show:false},low:{show:false},last:{upColor:UP,downColor:DN,line:{style:'dashed',dashedValue:[3,4]},text:{borderRadius:4,size:11}}},
+      tooltip:{showRule:'follow_cross',text:{color:mu,size:10,marginTop:4,marginBottom:0}}
+    },
+    indicator:{tooltip:{text:{size:10,color:mu}}},
+    xAxis:{axisLine:{color:line},tickLine:{show:false},tickText:{color:mu,size:10}},
+    yAxis:{axisLine:{show:false},tickLine:{show:false},tickText:{color:mu,size:10}},
     separator:{color:line}
   })}catch(e){}
 }
