@@ -1002,6 +1002,12 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 .ptx-search input{flex:1;min-width:0;height:38px;border:0;outline:0;background:transparent;color:var(--text);font-weight:600;text-transform:uppercase}
 .ptx-search input::placeholder{text-transform:none;font-weight:400}
 .ptx-search button{height:36px;padding:0 14px;border-radius:9px;background:var(--green);color:var(--on-green);font-size:12.5px;font-weight:600}
+.ptx-sug{display:flex;flex-direction:column;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.ptx-sug:empty{display:none}
+.ptx-sug button{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;font-size:13.5px;font-weight:600;text-align:left;color:var(--text);border-bottom:1px solid var(--line)}
+.ptx-sug button:last-child{border-bottom:0}
+.ptx-sug button:active{background:var(--surface2)}
+.ptx-sug small{font-weight:400;color:var(--muted);font-size:11px}
 .ptx-und{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ptx-und button{text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
 .ptx-und button.on{border-color:var(--green);background:var(--green-bg)}
@@ -4190,6 +4196,7 @@ function ptOrderPage(){
   }else if(showFind){
     const rec=ptRecent();
     find=`<div class="ptx-search">${PT_SEARCH}<input data-pt="q" placeholder="Stock symbol, e.g. RELIANCE" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="search" value="${esc(P.q)}"><button data-act="pt-find">${P.finding?'…':'Search'}</button></div>
+    <div class="ptx-sug" id="ptsug"></div>
     ${rec.length?`<span class="ptx-lbl">Recent</span><div class="ptx-chips">${rec.map(x=>chip('pt-quick',x,x,false)).join('')}</div>`:''}
     <span class="ptx-lbl">Popular</span><div class="ptx-chips">${PT_POP.map(x=>chip('pt-quick',x,x,false)).join('')}</div>`;
   }
@@ -4241,6 +4248,20 @@ function ptField(k,v){
   if(k.includes(':'))return;const P=ptS();P[k]=v;
   if(['expiry','strike','q'].includes(k)&&P.found){P.found=null;const e=document.getElementById('ptfound');if(e)e.remove()}
   if(S.sub==='ptorder')ptPaintOrder();
+}
+let PT_SUGT=0,PT_SUGQ='';
+function ptSugPaint(list){const e=document.getElementById('ptsug');if(!e)return;e.innerHTML=list.map(x=>`<button data-act="pt-quick" data-v="${esc(x)}"><span>${esc(x)}</span><small>NSE · Equity</small></button>`).join('')}
+function ptSuggest(v){
+  clearTimeout(PT_SUGT);
+  const q=String(v||'').trim().toUpperCase();PT_SUGQ=q;
+  if(!q){ptSugPaint([]);return}
+  PT_SUGT=setTimeout(async()=>{
+    try{
+      const r=await sb.functions.invoke('trade-candles',{body:{mode:'suggest',q}});
+      if(PT_SUGQ!==q)return;
+      const l=r&&r.data&&r.data.list;ptSugPaint(Array.isArray(l)?l:[]);
+    }catch(e){}
+  },250);
 }
 async function ptFind(){
   const P=ptS();if(P.finding)return;
@@ -4382,12 +4403,12 @@ async function ptChartLoad(){
   const sym=F.exch+':'+F.token,key=sym+':'+PC.tf;
   if(PC.key===key)return;
   PC.key=key;PC.last=null;ptChMsg('Loading chart…');
-  let c=PC.data[key];
+  let c=PC.data[key],why='';
   if(!c||Date.now()-c.at>60000){
     c={at:Date.now(),a:[]};
     try{
       const r=await sb.functions.invoke('trade-candles',{body:{mode:'chart',exchange:F.exch,token:F.token,interval:PC.tf}});
-      const a=r&&r.data&&r.data.candles;if(Array.isArray(a)&&a.length){c.a=a;PC.data[key]=c}
+      const a=r&&r.data&&r.data.candles;if(Array.isArray(a)&&a.length){c.a=a;PC.data[key]=c}else why=(r&&r.data&&r.data.reason)||(r&&r.error?'service error':'')
     }catch(e){}
   }
   if(PC.key!==key)return;
@@ -4396,7 +4417,7 @@ async function ptChartLoad(){
   ch.applyNewData(list);
   PC.last=list.length?list[list.length-1]:null;
   if(!list.length)PC.key='';
-  ptChMsg(list.length?'':'No chart data for this contract yet');
+  ptChMsg(list.length?'':'No chart data for this contract yet'+(why?' ('+why+')':''));
   PC.sig='';ptChartLines();
 }
 function ptChartLive(ltp){
@@ -5885,7 +5906,7 @@ function onField(e){
   if(t.dataset.cp){S.cpDraft=S.cpDraft||{};S.cpDraft[t.dataset.cp]=t.value}
 }
 document.addEventListener('input',onField);
-document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.pt;if(k==='qty'){ptBtnPaint();document.querySelectorAll('[data-act="pt-qset"]').forEach(b=>b.classList.toggle('on',b.dataset.v===e.target.value))}});
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.pt;if(k==='q')ptSuggest(e.target.value);if(k==='qty'){ptBtnPaint();document.querySelectorAll('[data-act="pt-qset"]').forEach(b=>b.classList.toggle('on',b.dataset.v===e.target.value))}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.pt==='q'){e.preventDefault();e.target.blur();ptFind()}});
 function canvasToBlob(c,type,q){return new Promise(res=>c.toBlob(res,type,q));}
 /* Fit under a size cap while keeping screenshots readable: JPEG quality is
