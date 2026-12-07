@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/favicon-180.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Save Your Trade">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-C34SJL879T"></script>
 <script>
@@ -1058,8 +1063,31 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 .vtog button{flex:none;min-width:72px;height:28px;padding:0 14px;border-radius:99px;font-size:12px}
 .ptx-flag{width:max-content;max-width:100%;margin:0 auto 12px;padding:4px 14px;border-radius:99px;font-size:10px;text-align:center}
 </style>
+<script>try{if(sessionStorage.getItem('syt-splash'))document.documentElement.className+=' sp-skip';else sessionStorage.setItem('syt-splash','1')}catch(e){}</script>
+<style id="sp-css">
+#splash{position:fixed;inset:0;z-index:9000;background:var(--bg,#111314);display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .45s ease}
+#splash.off{opacity:0;pointer-events:none}
+html.sp-skip #splash{display:none}
+#splash .sp-in{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px}
+#splash .sp-mark{position:relative;width:96px;height:96px;display:grid;place-items:center}
+#splash .sp-mark svg{position:relative;width:96px;height:96px;display:block;filter:drop-shadow(0 12px 28px var(--green-line));animation:spPop .7s cubic-bezier(.34,1.56,.64,1) both}
+#splash .sp-ring{position:absolute;inset:0;border-radius:26px;border:2px solid var(--green);opacity:0;animation:spRing 1.5s .55s ease-out forwards}
+#splash .sp-ring.r2{animation-delay:.9s}
+#splash .sp-bm{animation:spBm .45s .3s ease-out both}
+#splash .sp-ln{stroke-dasharray:30;stroke-dashoffset:30;animation:spLn .8s .7s ease-out forwards}
+#splash .sp-name{margin-top:26px;font:800 24px/1.15 'Plus Jakarta Sans',var(--font,system-ui,sans-serif);letter-spacing:-.02em;color:var(--text,#ecedee);opacity:0;animation:spUp .6s .95s ease-out forwards}
+#splash .sp-tag{margin-top:8px;font:500 12px/1.3 var(--font,system-ui,sans-serif);letter-spacing:.04em;color:var(--muted,#9a9fa3);opacity:0;animation:spUp .6s 1.15s ease-out forwards}
+@keyframes spPop{0%{opacity:0;transform:scale(.4) rotate(-12deg)}100%{opacity:1;transform:none}}
+@keyframes spBm{from{opacity:0}to{opacity:1}}
+@keyframes spLn{to{stroke-dashoffset:0}}
+@keyframes spRing{0%{transform:scale(.85);opacity:.5}100%{transform:scale(1.7);opacity:0}}
+@keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#splash .sp-mark svg,#splash .sp-ring,#splash .sp-bm,#splash .sp-name,#splash .sp-tag{animation:none;opacity:1}#splash .sp-ring{opacity:0}#splash .sp-ln{animation:none;stroke-dashoffset:0}}
+</style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="sp-in"><div class="sp-mark"><span class="sp-ring"></span><span class="sp-ring r2"></span><svg viewBox="0 0 64 64"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--mark-a)"/><stop offset="1" style="stop-color:var(--mark-b)"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#spg)"/><path class="sp-bm" d="M22 11H42Q45 11 45 14V53L32 43.5L19 53V14Q19 11 22 11Z" fill="#fff" fill-opacity=".97"/><path class="sp-ln" d="M25 35L30.5 29.5L34.5 33L40 25.5" fill="none" stroke="var(--mark-b)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="sp-name">Save Your Trade</div><div class="sp-tag">Trading journal &amp; discipline tracker</div></div></div>
+<script>(function(){var s=document.getElementById('splash');if(!s)return;if(document.documentElement.className.indexOf('sp-skip')>-1){s.parentNode.removeChild(s);return}var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;setTimeout(function(){s.className+=' off';setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},520)},rm?700:2000)})();</script>
 <div id="ldr" role="status" aria-live="polite"><div class="lmark"><svg viewBox="0 0 64 64" aria-label="Save Your Trade"><defs><linearGradient id="ldrg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--mark-a)"/><stop offset="1" style="stop-color:var(--mark-b)"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ldrg)"/><path d="M22 11H42Q45 11 45 14V53L32 43.5L19 53V14Q19 11 22 11Z" fill="#fff" fill-opacity=".97"/><path class="tj-line" d="M25 35L30.5 29.5L34.5 33L40 25.5" fill="none" stroke="var(--mark-b)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="lbar"><i></i></div><div class="ltxt" id="ldrTxt">Loading</div></div>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -6108,5 +6136,6 @@ try{
 })();
 </script>
 
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
 </body>
 </html>

@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Save Your Trade",
+  "short_name": "Save Your Trade",
+  "description": "Trading journal & discipline tracker for intraday traders",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#111314",
+  "theme_color": "#111314",
+  "lang": "en",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
