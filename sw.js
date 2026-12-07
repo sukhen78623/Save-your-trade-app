@@ -1,9 +1,15 @@
 /* Save Your Trade service worker.
-   Network-first for pages, so a new deploy shows up immediately (no stale app).
-   Cached copy is used only when the phone is offline. Other sites (Supabase, Google, fonts) are never touched. */
-const CACHE = 'syt-shell-v1';
+   - Pages: network-first, so a new deploy shows up immediately.
+   - No internet: shows the offline.html screen instead of a browser error.
+   - 'check' message: the app asks if a newer version was deployed; if so we tell it to show "Refresh".
+   Other sites (Supabase, Google, fonts) are never touched. */
+const CACHE = 'syt-shell-v2';
+const OFFLINE = '/offline.html';
 
-self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.add(OFFLINE)).catch(() => {}));
+  self.skipWaiting();
+});
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
@@ -20,17 +26,16 @@ self.addEventListener('fetch', (e) => {
 
   if (req.mode === 'navigate') {
     e.respondWith((async () => {
-      const key = url.origin + url.pathname;
       try {
         const res = await fetch(req);
-        if (res && res.ok && res.type === 'basic') {
+        if (res && res.ok && res.type === 'basic' && url.pathname === '/') {
           const c = await caches.open(CACHE);
-          c.put(key, res.clone());
+          c.put(url.origin + '/', res.clone());
         }
         return res;
       } catch (err) {
         const c = await caches.open(CACHE);
-        return (await c.match(key)) || (await c.match(url.origin + '/')) || (await c.match(url.origin + '/index.html')) || Response.error();
+        return (await c.match(OFFLINE)) || Response.error();
       }
     })());
     return;
@@ -44,4 +49,23 @@ self.addEventListener('fetch', (e) => {
       return hit || net;
     })());
   }
+});
+
+self.addEventListener('message', (e) => {
+  if (!e.data || e.data.type !== 'check') return;
+  e.waitUntil((async () => {
+    try {
+      const key = self.location.origin + '/';
+      const res = await fetch('/', { cache: 'no-store' });
+      if (!res.ok || res.type !== 'basic') return;
+      const fresh = await res.clone().text();
+      const c = await caches.open(CACHE);
+      const prev = await c.match(key);
+      const old = prev ? await prev.text() : null;
+      await c.put(key, res);
+      if (old !== null && old !== fresh) {
+        for (const cl of await self.clients.matchAll({ type: 'window' })) cl.postMessage({ type: 'update-available' });
+      }
+    } catch (err) {}
+  })());
 });
