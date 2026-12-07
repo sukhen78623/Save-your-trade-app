@@ -2568,12 +2568,12 @@ function tradeRow(t,withEdit=true){
 
 /* ===== FESTIVAL WISHES (chip on the dashboard) =====
    Which festival is on today is decided in ONE place: the date rule at the top of this file (window.__sytFest).
-   Diwali is in Hindi, Christmas and New Year in English. On 31 Dec nothing shows inside the app.
-   t = wish text(s) (more than one = they alternate) | i = emoji | bg = background | fg = text colour */
+   Diwali alternates English and Hindi, Christmas and New Year are English only. No emojis. On 31 Dec nothing shows inside the app.
+   t = wish text(s) (more than one = they alternate) | bg = background | fg = text colour */
 const FESTIVALS=[
-  {id:'diwali',   t:['\u0936\u0941\u092d \u0926\u0940\u092a\u093e\u0935\u0932\u0940'],i:'\ud83e\ude94',bg:'#7a1030',fg:'#ffd978'},
-  {id:'christmas',t:['Merry Christmas'],i:'\ud83c\udf84',bg:'#14502f',fg:'#f6f1d0'},
-  {id:'newyear',  t:['Happy New Year'],i:'\ud83c\udf86',bg:'#14346b',fg:'#ffd23f'}
+  {id:'diwali',   t:['Happy Diwali','\u0936\u0941\u092d \u0926\u0940\u092a\u093e\u0935\u0932\u0940'],bg:'#7a1030',fg:'#ffd978'},
+  {id:'christmas',t:['Merry Christmas'],bg:'#14502f',fg:'#f6f1d0'},
+  {id:'newyear',  t:['Happy New Year'],bg:'#14346b',fg:'#ffd23f'}
 ];
 let festIdx=0;
 function festNow(){
@@ -2581,14 +2581,14 @@ function festNow(){
 }
 function festChip(){
   const f=festNow();if(!f)return '';
-  return `<div class="fest" style="background:${f.bg};color:${f.fg};border-color:${f.fg}" aria-label="${esc(f.t[0])}"><span class="fest-in" id="festIn">${f.i} ${esc(f.t[festIdx%f.t.length])}</span></div>`;
+  return `<div class="fest" style="background:${f.bg};color:${f.fg};border-color:${f.fg}" aria-label="${esc(f.t[0])}"><span class="fest-in" id="festIn">${esc(f.t[festIdx%f.t.length])}</span></div>`;
 }
 setInterval(()=>{
   const f=festNow();if(!f||f.t.length<2)return;
   const el=document.getElementById('festIn');if(!el)return;
   festIdx++;el.classList.add('fo');
   setTimeout(()=>{
-    el.textContent=f.i+' '+f.t[festIdx%f.t.length];
+    el.textContent=f.t[festIdx%f.t.length];
     el.classList.remove('fo');el.classList.add('fi');
     setTimeout(()=>el.classList.remove('fi'),280);
   },280);
