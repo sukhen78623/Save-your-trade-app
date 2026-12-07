@@ -2566,28 +2566,25 @@ function tradeRow(t,withEdit=true){
   </div>`;
 }
 
-/* ===== FESTIVAL WISHES =====
-   Naya utsob jorte: neeche list-e ek ta line jure dao. Dates 'YYYYMMDD'. Utsob shesh hole nijei bondho hoy.
-   from/to = kon dine dekhabe | t = wish (english, hindi...) | i = emoji | bg = background | fg = lekhar rong */
+/* ===== FESTIVAL WISHES (chip on the dashboard) =====
+   Which festival is on today is decided in ONE place: the date rule at the top of this file (window.__sytFest).
+   Diwali is in Hindi, Christmas and New Year in English. On 31 Dec nothing shows inside the app.
+   t = wish text(s) (more than one = they alternate) | i = emoji | bg = background | fg = text colour */
 const FESTIVALS=[
-  {id:'diwali', from:20261106,to:20261110,t:['Happy Diwali','शुभ दीपावली'],i:'🪔',bg:'#7a1030',fg:'#ffd978'},
-  {id:'newyear',from:20261231,to:20270102,t:['Happy New Year','शुभ नववर्ष'],i:'🎆',bg:'#14346b',fg:'#ffd23f'}
+  {id:'diwali',   t:['\u0936\u0941\u092d \u0926\u0940\u092a\u093e\u0935\u0932\u0940'],i:'\ud83e\ude94',bg:'#7a1030',fg:'#ffd978'},
+  {id:'christmas',t:['Merry Christmas'],i:'\ud83c\udf84',bg:'#14502f',fg:'#f6f1d0'},
+  {id:'newyear',  t:['Happy New Year'],i:'\ud83c\udf86',bg:'#14346b',fg:'#ffd23f'}
 ];
 let festIdx=0;
 function festNow(){
-  try{
-    const q=new URLSearchParams(location.search).get('fest');
-    if(q){const f=FESTIVALS.find(x=>x.id===q);if(f)return f}
-    const d=new Date(),n=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
-    return FESTIVALS.find(x=>n>=x.from&&n<=x.to)||null;
-  }catch(e){return null}
+  try{const k=window.__sytFest||'';return FESTIVALS.find(x=>x.id===k)||null}catch(e){return null}
 }
 function festChip(){
   const f=festNow();if(!f)return '';
   return `<div class="fest" style="background:${f.bg};color:${f.fg};border-color:${f.fg}" aria-label="${esc(f.t[0])}"><span class="fest-in" id="festIn">${f.i} ${esc(f.t[festIdx%f.t.length])}</span></div>`;
 }
 setInterval(()=>{
-  const f=festNow();if(!f)return;
+  const f=festNow();if(!f||f.t.length<2)return;
   const el=document.getElementById('festIn');if(!el)return;
   festIdx++;el.classList.add('fo');
   setTimeout(()=>{
@@ -6134,57 +6131,7 @@ setInterval(()=>{const c=document.getElementById('clock');if(c)c.textContent=tim
 setInterval(mktTick,1000);
 initSession();
 </script>
-<!-- ===== FESTIVAL GREETING (text only; the logo decoration is in the opening animation) ===== -->
-<script>
-(function(){
-try{
-  var f=window.__sytFest;if(!f)return;
-  var G={
-    diwali:{t:'\u0936\u0941\u092d \u0926\u0940\u092a\u093e\u0935\u0932\u0940',m:'\u0906\u092a\u0915\u093e \u091c\u0940\u0935\u0928 \u0930\u094b\u0936\u0928\u0940 \u0914\u0930 \u0916\u093c\u0941\u0936\u093f\u092f\u094b\u0902 \u0938\u0947 \u092d\u0930\u093e \u0930\u0939\u0947'},
-    christmas:{t:'Merry Christmas',m:'Wishing you a joyful and peaceful season'},
-    newyear:{t:'Happy New Year '+(window.__sytNY||''),m:'Wishing you a year of discipline, growth and great trading'}
-  };
-  var g=G[f];if(!g)return;
-  var css=document.createElement('style');
-  css.textContent=
-  '#fest-card{position:fixed;z-index:37;top:34px;left:50%;transform:translate(-50%,-140%);max-width:92vw;width:max-content;text-align:center;padding:12px 24px;border-radius:18px;opacity:0;cursor:pointer;transition:transform .8s cubic-bezier(.2,.9,.25,1.1),opacity .6s;font-family:"Plus Jakarta Sans","Noto Sans Devanagari",system-ui,sans-serif}'+
-  '#fest-card.show{transform:translate(-50%,0);opacity:1}'+
-  '#fest-card .t{font-size:24px;font-weight:800;line-height:1.3}'+
-  '#fest-card .s{margin-top:3px;font-size:13px;font-weight:600}'+
-  '#fest-card .m{margin-top:2px;font-size:12px;line-height:1.4}'+
-  '#fest-card.diwali{background:linear-gradient(135deg,rgba(60,14,0,.95),rgba(120,40,0,.95));border:1px solid rgba(255,200,90,.65);box-shadow:0 12px 34px rgba(255,120,0,.3)}'+
-  '#fest-card.diwali .t{color:#ffd76a}#fest-card.diwali .s{color:#ffe2a8}#fest-card.diwali .m{color:#ffcf8a}'+
-  '#fest-card.christmas{background:linear-gradient(135deg,rgba(12,56,32,.96),rgba(140,30,30,.96));border:1px solid rgba(255,255,255,.5);box-shadow:0 12px 34px rgba(20,80,40,.35)}'+
-  '#fest-card.christmas .t{color:#fff}#fest-card.christmas .s{color:#ffe3e3}#fest-card.christmas .m{color:#d8f5df}'+
-  '#fest-card.newyear{background:linear-gradient(135deg,rgba(18,22,60,.96),rgba(76,42,128,.96));border:1px solid rgba(255,215,106,.6);box-shadow:0 12px 34px rgba(60,40,140,.35)}'+
-  '#fest-card.newyear .t{color:#ffd76a}#fest-card.newyear .s{color:#f3e6ff}#fest-card.newyear .m{color:#cdbff0}';
-  document.head.appendChild(css);
 
-  var card=document.createElement('div');card.id='fest-card';card.className=f;card.setAttribute('role','status');
-  document.body.appendChild(card);
-  var hideT=0,shown=false,preview=/[?&](fest|diwali)=/.test(location.search);
-  function esc2(x){return String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  function who(){try{return (S&&S.user&&S.user.first)||''}catch(e){return ''}}
-  function today(){var d=new Date();return f+'-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-  function showCard(){
-    var nm=who();
-    card.innerHTML='<div class="t">'+g.t+'</div>'+(nm?'<div class="s">'+esc2(nm)+'</div>':'')+'<div class="m">'+g.m+'</div>';
-    card.classList.add('show');clearTimeout(hideT);hideT=setTimeout(hideCard,6000);
-  }
-  function hideCard(){card.classList.remove('show')}
-  card.addEventListener('click',hideCard);
-  /* greeting once a day per phone, after login (a preview link always shows it) */
-  function check(){
-    var li=false;try{li=!!(S&&S.user)}catch(e){}
-    if(!li){shown=false;hideCard();return}
-    if(shown)return;shown=true;
-    if(!preview){try{if(localStorage.getItem('syt-fest')===today())return;localStorage.setItem('syt-fest',today())}catch(e){}}
-    setTimeout(showCard,700);
-  }
-  setInterval(check,600);check();
-}catch(e){console.error('Festival greeting skipped',e)}
-})();
-</script>
 
 <script>
 (function(){
