@@ -1471,7 +1471,7 @@ const normalizeBrokerTrade=raw=>({
 });
 
 const HEART=`<svg class="heart" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="heart"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
-function foot(){return `<div class="foot"><div>Made with ${HEART} For Traders</div><div>App version v4.5</div></div>`}
+function foot(){return `<div class="foot"><div>Made with ${HEART} For Traders</div><div>App version v4.6</div></div>`}
 
 const MONTH_PERIODS=[['this','This Month'],['lastmonth','Last Month'],['custom','Custom Date Range']];
 const DISC_PERIODS=[['today','Today'],['thisweek','This Week'],['this','This Month'],['lastweek','Last Week'],['lastmonth','Last Month'],['custom','Custom Date Range']];
@@ -3852,20 +3852,38 @@ function rpSetTf(R,t,tf){
 }
 function rpPush(){}
 function rpStop(){clearInterval(RP.timer);RP.timer=null;const t=rpTrade(),R=t&&RP.cache[t.id];if(R)R.playing=false}
+/* the real reason from the server, so a failure can be traced */
+async function rpWhy(r){
+  const d=r&&r.data,e=r&&r.error;
+  let m=(d&&(d.error||d.message))||'';
+  if(!m&&e){
+    try{const j=await e.context.clone().json();m=j.error||j.message||''}catch(x){}
+    m=((e.context&&e.context.status)?e.context.status+' ':'')+(m||e.message||'');
+  }
+  return String(m||'Server sent no candles').slice(0,200);
+}
 async function rpLoad(t){
   const em=rpMin(t.time);
   if(em==null){RP.cache[t.id]={status:'notime'};return}
   RP.cache[t.id]={status:'loading'};
   try{
     const xm=rpMin(t.exitTime),from=Math.max(555,em-12),to=Math.min(930,xm==null?em+30:Math.max(xm,em)+8);
-    const r=await sb.functions.invoke('trade-candles',{body:{scrip:t.scripName,date:t.date,from:rpFmt(from),to:rpFmt(to),broker:t.broker||''}});
-    const c=r&&r.data&&Array.isArray(r.data.candles)?r.data.candles:null;
-    if(r.error||!c||!c.length)RP.cache[t.id]={status:'nodata'};
+    const body={scrip:t.scripName,date:t.date,from:rpFmt(from),to:rpFmt(to),broker:t.broker||''};
+    let r,c,why='';
+    /* one quiet retry: chart requests sometimes fail for a moment */
+    for(let n=0;n<2;n++){
+      if(n)await new Promise(res=>setTimeout(res,1500));
+      r=await sb.functions.invoke('trade-candles',{body});
+      c=r&&r.data&&Array.isArray(r.data.candles)?r.data.candles:null;
+      if(!r.error&&c&&c.length)break;
+      why=await rpWhy(r);
+    }
+    if(r.error||!c||!c.length)RP.cache[t.id]={status:'nodata',why};
     else{
       const ei=rpIdxAt(c,em),R={status:'ready',base:c,c,tf:1,ei,i:0,playing:false,speed:1};
       R.i=rpStartIdx(R);RP.cache[t.id]=R;
     }
-  }catch(e){RP.cache[t.id]={status:'nodata'}}
+  }catch(e){RP.cache[t.id]={status:'nodata',why:String((e&&e.message)||e)}}
   if(S.sub==='replay'&&S.replayId===t.id)render();
 }
 function rpDraw(){
@@ -3977,7 +3995,7 @@ function replayPage(){
       </div>
     </div>
     <div class="k" id="rpnote" style="margin-top:8px">${R.tf}-minute candles. Replay starts a few candles before your entry.</div>`;
-  else chart=`<div class="empty">${R.status==='loading'?'Loading chart…':R.status==='notime'?'This trade has no entry time, so it can’t be placed on a chart.':/\d(CE|PE)$/.test(String(t.scripName||'').toUpperCase().replace(/\s+/g,''))?'Chart data isn’t available for this option. Expired option contracts often have no chart data.':'Chart data isn’t available for this trade yet.'}</div>`;
+  else chart=`<div class="empty">${R.status==='loading'?'Loading chart…':R.status==='notime'?'This trade has no entry time, so it can’t be placed on a chart.':/\d(CE|PE)$/.test(String(t.scripName||'').toUpperCase().replace(/\s+/g,''))?'Chart data isn’t available for this option. Expired option contracts often have no chart data.':'Chart data isn’t available for this trade yet.'}${R.status==='nodata'?`<div style="margin-top:12px"><button class="btn ghost small" data-act="rp-retry">Try again</button></div><div class="k" style="margin-top:8px">Reason: ${esc(R.why||'unknown')}</div>`:''}</div>`;
   if(R.status==='ready')setTimeout(rpDraw,0);
   return `<div class="screen hasnav"><div class="grow">${bar('Trade replay')}
   <div class="card rp-sum">
@@ -6000,6 +6018,7 @@ function act(a,el){
     case 'goal-new':return goalNew();
     case 'replay':return go(()=>{rpStop();rpPush();S.replayId=+el.dataset.id;S.rpFrom=el.dataset.from||'';S.sub='replay';S.subFrom='main'});
     case 'sub-rppick':return go(()=>{rpStop();rpPush();S.sub='rppick'});
+    case 'rp-retry':{const t=rpTrade();if(t){delete RP.cache[t.id];render()}return}
     case 'rp-tf':{const t=rpTrade(),R=t&&RP.cache[t.id];if(!R||R.status!=='ready')return;rpStop();rpSetTf(R,t,+el.dataset.v);
       document.querySelectorAll('.rp-tfb').forEach(b=>b.classList.toggle('on',+b.dataset.v===R.tf));
       const sl=document.getElementById('rpseek');if(sl)sl.max=R.c.length-1;
