@@ -177,7 +177,7 @@ h1,h2,h3{letter-spacing:-.01em}
 .sync{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r2);padding:8px 12px;font-weight:500;font-size:12px;white-space:nowrap}
 .sync.active{background:var(--green-bg);border-color:var(--green-line);color:var(--green-d)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
-.topr{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none;min-width:0}
+.topr{display:flex;flex-direction:column;align-items:stretch;gap:8px;flex:none;min-width:170px}
 .mkt{width:0;min-width:100%;max-width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--surface);border-radius:var(--r2);padding:8px 12px;display:flex;flex-direction:column;gap:3px}
 .mk-l{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--text)}
 .mk-d{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
@@ -1471,7 +1471,7 @@ const normalizeBrokerTrade=raw=>({
 });
 
 const HEART=`<svg class="heart" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="heart"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
-function foot(){return `<div class="foot"><div>Made with ${HEART} For Traders</div><div>App version v4.2</div></div>`}
+function foot(){return `<div class="foot"><div>Made with ${HEART} For Traders</div><div>App version v4.5</div></div>`}
 
 const MONTH_PERIODS=[['this','This Month'],['lastmonth','Last Month'],['custom','Custom Date Range']];
 const DISC_PERIODS=[['today','Today'],['thisweek','This Week'],['this','This Month'],['lastweek','Last Week'],['lastmonth','Last Month'],['custom','Custom Date Range']];
@@ -3355,7 +3355,7 @@ function mergeFirst(k,loc,srv){
   if(k==='ntd')return {...loc,...srv};
   if(k==='pm'){
     const done={...(loc.done||{}),...(srv.done||{})};
-    return {...srv,done};
+    return {...srv,done,ok:{...(loc.ok||{}),...(srv.ok||{})}};
   }
   if(k==='gl'){
     const seen=new Set(),hist=[...(srv.hist||[]),...(loc.hist||[])].filter(g=>{const id=g.created||g.start+g.end+g.target;if(seen.has(id))return false;seen.add(id);return true}).sort((a,b)=>String(b.end).localeCompare(String(a.end))).slice(0,10);
@@ -3415,6 +3415,24 @@ const rlGet=()=>stLoad('rl',{}),glGet=()=>stLoad('gl',{active:null,hist:[]});
 const PM_DEF=['Key levels marked (PDH, PDL, PDC, Swing)','Not an expiry or runaway trend day','Max loss & lot size fixed for today','Calm mindset — no rush or FOMO','Will wait for confirmation (no first-touch)'];
 const pmGet=()=>stLoad('pm',{items:[...PM_DEF],done:{}});
 const capGet=()=>stLoad('cap',{});
+/* Checklist and discipline: if the full checklist was not ticked BEFORE a trade, that trade is a rule break.
+   Counted only from PM_FROM, so older trades do not suddenly turn red.
+   pm.ok keeps the time each day's checklist was first completed. Later ticks or rule edits do not change it. */
+const PM_FROM='2026-12-08';
+const pmAll=(pm,d)=>((pm.done&&pm.done[d])||[]).length>=(pm.items||[]).length;
+const pmMin=v=>{const m=String(v||'').match(/(\d+):(\d+)/);return m?+m[1]*60+ +m[2]:null};
+function pmMissed(t){
+  if(!t.date||t.date<PM_FROM)return false;
+  const pm=pmGet();
+  if(!(pm.items||[]).length)return false;
+  const at=pmMin(pm.ok&&pm.ok[t.date]),tm=pmMin(t.time);
+  return at===null||(tm!==null&&at>tm);
+}
+function pmStore(pm){
+  const td=today(),ok={...(pm.ok||{})};
+  if(pmMin(ok[td])===null&&(pm.items||[]).length&&pmAll(pm,td))ok[td]=new Date().toTimeString().slice(0,5);
+  stSave('pm',{...pm,ok});
+}
 function preMarketCard(){
   const pm=pmGet(),td=today(),ntd=realT().some(t=>t.date===td)?null:ntdGet()[td];
   const items=pm.items||[],done=(pm.done&&pm.done[td])||[];
@@ -3434,7 +3452,7 @@ function preMarketCard(){
 function pmPage(){
   const items=pmGet().items||[];
   return `<div class="screen"><div class="grow">${bar('Pre-market checklist')}
-  <div class="card"><div class="k" style="margin-bottom:12px">Your morning rules reset automatically every day. Tick them before 9:15 AM to unlock your Green Signal.</div>
+  <div class="card"><div class="k" style="margin-bottom:12px">Your morning rules reset automatically every day. Tick them before 9:15 AM to unlock your Green Signal. A trade taken before all rules are ticked counts as a rule break.</div>
   <div class="pm-l">${items.map((tx,i)=>`<div class="pm-i" style="justify-content:space-between"><span>${esc(tx)}</span><button class="textbtn" style="color:var(--red)" data-act="pm-del" data-i="${i}" aria-label="Remove">${I('trash',16)}</button></div>`).join('')}</div>
   <div class="lbl" style="margin-top:12px">Add new rule</div>
   <div style="display:flex;gap:8px"><label class="field" style="margin:0"><input data-pm="add" placeholder="e.g. Avoid first 15 min volatility" value="${esc(S.pmAdd||'')}"></label><button class="btn small" data-act="pm-add">Add</button></div>
@@ -3530,7 +3548,7 @@ function flagMap(){
    Anticipation comes only from the journal (the app cannot know it). */
 function effFlags(t){
   const f=flagMap(),tp=f.tp[t.id]||new Set();
-  const ruleBreak=t.ruleBreak==='yes'||tp.has('dayloss')||tp.has('tradeloss');
+  const ruleBreak=t.ruleBreak==='yes'||tp.has('dayloss')||tp.has('tradeloss')||pmMissed(t);
   const overTrading=t.overTrading==='yes'||tp.has('over');
   const revenge=t.revenge==='yes'||!!f.rv[t.id]||tp.has('streak');
   const anticipation=t.anticipation==='yes';
@@ -3538,7 +3556,7 @@ function effFlags(t){
   return {ruleBreak,overTrading,revenge,anticipation,notMaintained};
 }
 function flagPills(t){const f=flagMap();return (f.br[t.id]?'<span class="pill lmt">Limit breached</span>':'')+(f.rv[t.id]?'<span class="pill rvg">Possible revenge</span>':'')}
-function flagNote(t){const f=flagMap(),m=f.br[t.id];return m?`<div class="tag" style="color:var(--red-d)">${esc(m[0])}${m.length>1?' +'+(m.length-1)+' more':''}</div>`:''}
+function flagNote(t){const f=flagMap(),m=[...(pmMissed(t)?['Checklist not completed before this trade']:[]),...(f.br[t.id]||[])];return m.length?`<div class="tag" style="color:var(--red-d)">${esc(m[0])}${m.length>1?' +'+(m.length-1)+' more':''}</div>`:''}
 
 /* ---------- Rules ---------- */
 function meter(label,v,max,txt){
@@ -6041,10 +6059,10 @@ function act(a,el){
     case 'rp-speed':return rpCtl('speed');
     case 'sub-pm':return go(()=>{S.pmAdd='';S.sub='pm'});
     case 'pm-open':S.pmOpen=!S.pmOpen;return render();
-    case 'pm-tog':{const pm=pmGet(),td=today(),i=+el.dataset.i,d={...(pm.done||{})},arr=[...(d[td]||[])];const ix=arr.indexOf(i);if(ix>-1)arr.splice(ix,1);else arr.push(i);d[td]=arr;stSave('pm',{...pm,done:d});return render()}
-    case 'pm-add':{const v=(S.pmAdd||'').trim();if(!v)return toast('Write a rule first');const pm=pmGet();stSave('pm',{...pm,items:[...(pm.items||[]),v]});S.pmAdd='';render();return toast('Rule added')}
-    case 'pm-del':{const pm=pmGet(),i=+el.dataset.i,items=(pm.items||[]).filter((_,k)=>k!==i),done={};Object.entries(pm.done||{}).forEach(([d,a])=>done[d]=a.filter(k=>k!==i).map(k=>k>i?k-1:k));stSave('pm',{items,done});render();return toast('Rule removed')}
-    case 'pm-reset':{stSave('pm',{items:[...PM_DEF],done:{}});render();return toast('Reset to defaults')}
+    case 'pm-tog':{const pm=pmGet(),td=today(),i=+el.dataset.i,d={...(pm.done||{})},arr=[...(d[td]||[])];const ix=arr.indexOf(i);if(ix>-1)arr.splice(ix,1);else arr.push(i);d[td]=arr;pmStore({...pm,done:d});return render()}
+    case 'pm-add':{const v=(S.pmAdd||'').trim();if(!v)return toast('Write a rule first');const pm=pmGet();pmStore({...pm,items:[...(pm.items||[]),v]});S.pmAdd='';render();return toast('Rule added')}
+    case 'pm-del':{const pm=pmGet(),i=+el.dataset.i,items=(pm.items||[]).filter((_,k)=>k!==i),done={};Object.entries(pm.done||{}).forEach(([d,a])=>done[d]=a.filter(k=>k!==i).map(k=>k>i?k-1:k));pmStore({...pm,items,done});render();return toast('Rule removed')}
+    case 'pm-reset':{pmStore({...pmGet(),items:[...PM_DEF],done:{}});render();return toast('Reset to defaults')}
     case 'sub-cap':return go(()=>{S.cpDraft=null;S.sub='cap'});
     case 'cap-save':{const d=S.cpDraft||{};const sc=+d.startCap,tc=+d.targetCap,rt=+d.reserveTarget,sa=+d.splitAt||0,r1=+d.reinv||0,r2=+d.res||0,r3=+d.pers||0;if(!(sc>0)||!(tc>0))return toast('Enter valid capital amounts');if(r1<0||r2<0||r3<0||Math.round(r1+r2+r3)!==100)return toast('Split % must total 100%');stSave('cap',{startCap:sc,startDate:d.startDate||monthStart(),splitAt:sa,targetCap:tc,reserveTarget:rt>0?rt:0,reinv:r1,res:r2,pers:r3});S.cpDraft=null;S.sub=null;render(true);return toast('Capital planner saved')}
     case 'wk':S.wk=el.dataset.v;return render();
