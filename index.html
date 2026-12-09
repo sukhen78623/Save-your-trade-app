@@ -279,54 +279,6 @@ h1,h2,h3{letter-spacing:-.01em}
 .pager{display:flex;align-items:center;justify-content:space-between;margin:4px 0 14px}
 .pager button:disabled{opacity:.4;cursor:default}
 
-/* ---- Journal page ---- */
-.jwrap{padding-bottom:4px}
-@media (min-width:768px){.jwrap{max-width:820px}}
-.jhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px}
-.jtog{display:flex;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:3px;flex:none}
-.jtog button{height:32px;padding:0 16px;border-radius:99px;font-size:13px;font-weight:600;color:var(--muted)}
-.jtog button.on{background:var(--green-bg);color:var(--green-d);box-shadow:inset 0 0 0 1px var(--green-line)}
-.jtog button.on.paper{background:rgba(217,164,65,.16);color:#b88424;box-shadow:inset 0 0 0 1px rgba(217,164,65,.45)}
-.jact{display:flex;align-items:center;gap:8px;min-width:0}
-.jadd{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 15px 0 11px;border-radius:99px;background:linear-gradient(135deg,#5d9d67 0%,#45834f 100%);border:1px solid #43804d;color:#fff;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.14)}
-.jadd:active{filter:brightness(.94)}
-.jchip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:12.5px;font-weight:500;white-space:nowrap;flex:none}
-.jchip svg.ic{color:var(--green)}
-.jchip.ntd svg.ic{color:#b88424}
-.jnote{margin:-2px 0 12px;font-size:12px;color:#b88424}
-.jsearch{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;color:var(--muted);margin-bottom:12px}
-.jsearch:focus-within{border-color:var(--green-line);box-shadow:0 0 0 3px var(--green-bg)}
-.jsearch input{flex:1;min-width:0;background:none;border:0;outline:0;font:inherit;font-size:14px;color:var(--text);-webkit-appearance:none;appearance:none}
-.jsearch input::placeholder{color:var(--faint)}
-.jsearch input::-webkit-search-cancel-button{-webkit-appearance:none}
-.jfrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.jseg{display:flex;flex:1;max-width:230px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px}
-.jseg button{flex:1;height:34px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted)}
-.jseg button.on{background:var(--green);color:var(--on-green)}
-.jseg button.on.loss{background:var(--red);color:var(--on-red)}
-.jrng{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
-.jrng button{height:42px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600;color:var(--muted)}
-.jrng button.on{border-color:var(--green-line);background:var(--green-bg);color:var(--green-d)}
-.jday{background:var(--surface);border:1px solid var(--line);border-radius:18px;margin-bottom:12px;overflow:hidden}
-.jdh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px}
-.jdh.g{background:var(--green-bg)}.jdh.r{background:var(--red-bg)}.jdh.n{background:var(--surface2)}
-.jdh .jd{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
-.jdh b{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
-.jtoday{font-size:10.5px;font-weight:700;color:var(--green-d);border:1px solid var(--green-line);border-radius:99px;padding:0 8px;line-height:17px}
-.jrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto 34px;align-items:center;gap:10px;padding:12px 12px 12px 16px;border-top:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.jrow:active{background:var(--surface2)}
-.jrow:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
-.jt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.jm{min-width:0;display:flex;flex-direction:column;gap:2px}
-.jn{font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.js{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.js i{font-style:normal;color:var(--faint)}
-.jc{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px}
-.jr b{font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.jplay{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--green);display:grid;place-items:center}
-.jplay svg.ic{width:15px;height:15px}
-@media (prefers-reduced-motion:no-preference){.jrng button,.jseg button,.jtog button{transition:background .15s,color .15s,border-color .15s}}
-
 .pt-page .bar{margin:-2px 0 8px}
 .pt-mk{font-size:11px;color:var(--muted);margin:0 2px 8px}
 .pt-top{display:flex;align-items:center;gap:10px;margin:0 0 6px}
@@ -1118,6 +1070,68 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 .ins-n{width:26px;height:26px;border-radius:50%;background:var(--green-bg);color:var(--green-d);display:grid;place-items:center;font-size:12px;font-weight:500;flex:none}
 .ins-s .t{flex:1}
 .ins-s svg{color:var(--green)}
+
+/* ===== Journal page redesign ===== */
+.jx{padding-bottom:6px}
+.jx-top{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.jx-seg{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:3px}
+.jx-seg button{height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:600;color:var(--muted);transition:background .18s,color .18s}
+.jx-seg button i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.45}
+.jx-seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.jx-seg button.on.real i{background:var(--green);opacity:1}
+.jx-seg button.on.paper i{background:#b88424;opacity:1}
+.jx-add{height:44px;padding:0 15px 0 12px;border-radius:14px;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#5d9d67 0%,#45834f 100%);border:1px solid #43804d;color:#fff;font-size:13px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.16);flex:none}
+.jx-add:active{filter:brightness(.94)}
+.jx .ptx-flag{margin:-2px auto 12px}
+.jx-search{position:relative;margin-bottom:10px}
+.jx-search>svg.ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--faint);pointer-events:none}
+.jx-search input{width:100%;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--surface);padding:0 40px 0 38px;font-size:14px;color:var(--text);outline:0;font-family:inherit}
+.jx-search input::placeholder{color:var(--faint)}
+.jx-search input:focus{border-color:var(--green-line);box-shadow:0 0 0 3px var(--green-bg)}
+.jx-search button{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:32px;height:32px;display:grid;place-items:center;color:var(--muted);border-radius:50%}
+.jx-per{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.jx-per button{height:38px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:500;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.jx-per button.on{background:var(--green-bg);border-color:var(--green-line);color:var(--green-d);font-weight:600}
+.jx-dates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.jx-dates label{display:block;min-width:0}
+.jx-dates span{display:block;font-size:11px;color:var(--muted);margin:0 3px 3px}
+.jx-dates input{width:100%;min-height:40px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--text);font-family:inherit}
+.jx-tools{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px;scrollbar-width:none}
+.jx-tools::-webkit-scrollbar{display:none}
+.jx-tb{flex:none;height:30px;padding:0 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface);display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
+.jx-tb.on{background:var(--green-bg);border-color:var(--green-line);color:var(--green-d)}
+.jx-tb.amber{color:#9a6b14;background:rgba(184,132,36,.10);border-color:rgba(184,132,36,.38)}
+.jx-chips{display:flex;gap:8px;margin-bottom:10px}
+.jx-chip{height:34px;padding:0 8px 0 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:500;color:var(--muted);display:inline-flex;align-items:center;gap:8px}
+.jx-chip b{font-size:11px;font-weight:600;min-width:22px;text-align:center;padding:2px 6px;border-radius:99px;background:var(--surface2);color:var(--muted)}
+.jx-chip.on{background:var(--text);border-color:var(--text);color:var(--bg)}
+.jx-chip.on b{background:rgba(127,127,127,.30);color:inherit}
+.jx-chip.win.on{background:var(--green);border-color:var(--green);color:#fff}
+.jx-chip.loss.on{background:var(--red);border-color:var(--red);color:#fff}
+.jx-sum{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);padding:0 4px;margin-bottom:2px}
+.jx-sum b{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.jx-dh{display:flex;align-items:center;justify-content:space-between;margin:14px 4px 7px;font-size:12px;color:var(--muted);font-weight:500}
+.jx-dh b{font-weight:600;font-variant-numeric:tabular-nums}
+.jx-t{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 12px 8px 17px;margin-bottom:8px;overflow:hidden;box-shadow:var(--shadow)}
+.jx-t::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--grey)}
+.jx-t.w::before{background:var(--green)}
+.jx-t.l::before{background:var(--red)}
+.jx-t1{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.jx-nm{font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.jx-pl{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;flex:none}
+.jx-t2{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:6px}
+.jx-sd{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:18px;padding:0 7px;border-radius:var(--r1)}
+.jx-sd.b{color:var(--green-d);background:var(--green-bg)}
+.jx-sd.s{color:var(--red-d);background:var(--red-bg)}
+.jx-res{margin-left:auto;font-size:11px}
+.jx-px{margin-top:7px;color:var(--muted);font-size:12px}
+.jx-px b{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+.jx-t3{display:flex;align-items:center;justify-content:space-between;margin-top:6px;min-height:32px}
+.jx-jd{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.jx-ac{display:flex;gap:6px}
+.jx-ac button{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--green);display:grid;place-items:center}
+.jx-ac button:active{background:var(--surface2)}
+@media (min-width:768px){.jx-tools{margin:0 0 12px;padding:0}}
 </style>
 <style id="fx-css">
 #splash .fx-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -1400,7 +1414,8 @@ const ICONS={
   eye:'<path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5z"/><circle cx="12" cy="12" r="2.5"/>',
   eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 6.9A10.7 10.7 0 0 1 12 6.8c6 0 9.5 5.2 9.5 5.2a18 18 0 0 1-3.2 3.4M6.2 6.3C3.9 7.9 2.5 12 2.5 12s3.5 5.2 9.5 5.2c1.3 0 2.5-.2 3.6-.6"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
-  search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  download:'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/>',
   trash:'<path d="M5 7h14M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-8 0 1 13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-13"/>',
   navHome:'<rect x="3.5" y="3.5" width="7" height="8" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="14.5" width="7" height="6" rx="2"/>',
   navTrades:'<path d="M7 3.5v3M7 16.5v4M17 6v2.5M17 18v3"/><rect x="4.5" y="6.5" width="5" height="10" rx="1.5"/><rect x="14.5" y="8.5" width="5" height="9.5" rx="1.5"/>',
@@ -1525,7 +1540,7 @@ function foot(){return `<div class="foot"><div>Made with ${HEART} For Traders</d
 const MONTH_PERIODS=[['this','This Month'],['lastmonth','Last Month'],['custom','Custom Date Range']];
 const DISC_PERIODS=[['today','Today'],['thisweek','This Week'],['this','This Month'],['lastweek','Last Week'],['lastmonth','Last Month'],['custom','Custom Date Range']];
 const TRADE_PERIODS=[['today','Today'],['thisweek','This Week'],['this','This Month'],['lastweek','Last Week'],['lastmonth','Last Month'],['all','All Time'],['custom','Custom Date Range']];
-const defRange=k=>({mode:(k==='monthly'||k==='discipline'||k==='analytics')?'this':k==='trades'?'7d':'today',from:monthStart(),to:today()});
+const defRange=k=>({mode:(k==='monthly'||k==='discipline'||k==='analytics')?'this':'today',from:monthStart(),to:today()});
 const RKEYS=['monthly','discipline','trades','analytics'];
 const initR=()=>Object.fromEntries(RKEYS.map(k=>[k,defRange(k)]));
 function rangeOf(k){
@@ -1582,7 +1597,7 @@ const S={
   subStatus:'trial', subDaysLeft:0, trialEndsAt:null, subscriptionEndsAt:null,
   tab:'dashboard', sub:null, subFrom:'main',
   connected:false, broker:null, changeModal:false, trades:[], tradesLoading:false, R:initR(),
-  editId:null, draft:{}, mform:{}, delModal:false, sheet:false, logoutModal:false, busy:null, conn:null, tpage:1, tf:'all', tq:'',
+  editId:null, draft:{}, mform:{}, delModal:false, sheet:false, logoutModal:false, busy:null, conn:null, tpage:1,
   pw:{cur:'',nw:'',cf:''}, em:{nw:'',pw:''}, emSent:'', fb:{type:'glitch',msg:''}, fbSent:false, feedbacks:[], shotReady:false, connTitle:'', connNote:'',
   calMonth:today().slice(0,7), calDay:null
 };
@@ -2709,67 +2724,57 @@ function dashboard(){
   </div>`;
 }
 
-/* ===== JOURNAL PAGE (Trades tab) =====
-   Real/Paper toggle, search, All/Wins/Losses, date blocks (Today / 7 days / 30 days / Custom), trades grouped day by day.
-   Tapping a row opens the trade; the small play button opens its replay. */
-const J_RANGES=[['today','Today'],['7d','7 days'],['30d','30 days'],['custom','Custom']];
-const J_FILTERS=[['all','All'],['win','Wins'],['loss','Losses']];
-const jDate=s=>{const d=new Date(s+'T00:00:00');return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+', '+d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear()};
-function jList(){
-  const q=(S.tq||'').trim().toLowerCase(),f=S.tf||'all';
-  return sorted(vt('trades').filter(t=>inR('trades',t))).filter(t=>{
-    const p=pnl(t);
-    if(f==='win'&&!(p>0))return false;
-    if(f==='loss'&&!(p<0))return false;
-    if(q&&!(((t.scripName||'')+' '+(t.setup||'')).toLowerCase().includes(q)))return false;
-    return true;
-  });
-}
-function jRow(t){
-  const p=pnl(t),paper=isPaper(t),fl=flagPills(t),man=!paper&&t.source==='manual';
-  const tm=String(t.time||'').replace(/^(\d{1,2}:\d{2}):\d{2}/,'$1');
-  return `<div class="jrow" role="button" tabindex="0" data-act="edit" data-id="${t.id}" aria-label="Open ${esc(t.scripName||'trade')}">
-    <span class="jt">${esc(tm)}</span>
-    <span class="jm"><b class="jn">${esc(t.scripName||'—')}</b><span class="js">${cap(t.side)}${t.setup?` · ${esc(t.setup)}`:` · <i>Add setup</i>`}</span>${(paper||man||fl)?`<span class="jc">${paper?'<span class="pill ptp">Paper</span>':''}${man?'<span class="pill mn">Manual</span>':''}${fl}</span>`:''}</span>
-    <span class="jr"><b class="${cls(p)}">${money(p)}</b></span>
-    <button class="jplay" data-act="replay" data-id="${t.id}" aria-label="Replay trade">${I('play',15)}</button>
+const JX_PERIODS=[['today','Today'],['7d','7 Days'],['30d','30 Days'],['custom','Custom']];
+function jxRow(t){
+  const p=pnl(t),side=String(t.side||'').toLowerCase();
+  const journaled=t.setup||t.note||t.mistake||t.shot||t.sl||t.target||t.anticipation||t.ruleBreak||t.overTrading||t.revenge||t.maintain;
+  const tags=isPaper(t)?`<span class="pill ptp">PAPER TRADE</span>`:`${brokerLabel(t.broker)?`<span class="pill bk">${esc(brokerLabel(t.broker))}</span>`:''}${t.source==='manual'?`<span class="pill mn">Manual</span>`:''}`;
+  return `<div class="jx-t ${p>0?'w':p<0?'l':'n'}">
+    <div class="jx-t1"><b class="jx-nm">${esc(t.scripName||'—')}</b><div class="jx-pl ${cls(p)}">${money(p)}</div></div>
+    <div class="jx-t2"><span class="jx-sd ${side==='buy'?'b':'s'}">${cap(t.side)}</span>${tags}${flagPills(t)}<span class="jx-res ${cls(p)}">${p>0?'Profit':p<0?'Loss':'No gain, no loss'}</span></div>
+    <div class="jx-px">${esc(t.time)} &nbsp;·&nbsp; Entry <b>${num(t.entry)}</b> &nbsp;→&nbsp; Exit <b>${num(t.exit)}</b>${t.qty?` &nbsp;·&nbsp; Qty <b>${esc(String(t.qty))}</b>`:''}</div>
+    ${flagNote(t)}
+    <div class="jx-t3">${journaled?`<span class="jx-jd">${I('file',13)}Journal added</span>`:'<span></span>'}<div class="jx-ac"><button data-act="replay" data-id="${t.id}" aria-label="Replay trade">${I('play',16)}</button><button data-act="edit" data-id="${t.id}" aria-label="Edit trade">${I('pencil',16)}</button></div></div>
   </div>`;
 }
-function jBody(){
-  const list=jList(),pages=Math.max(1,Math.ceil(list.length/10));
+function jxBody(){
+  const paper=viewOf('trades')==='paper';
+  const q=(S.tq||'').trim().toLowerCase();
+  let base=sorted(vt('trades').filter(t=>inR('trades',t)));
+  if(q)base=base.filter(t=>[t.scripName,t.setup,t.note,t.mistake,t.broker,t.side].some(v=>String(v||'').toLowerCase().includes(q)));
+  const wN=base.filter(t=>pnl(t)>0).length,lN=base.filter(t=>pnl(t)<0).length;
+  const res=S.tres||'all';
+  const list=res==='win'?base.filter(t=>pnl(t)>0):res==='loss'?base.filter(t=>pnl(t)<0):base;
+  const pages=Math.max(1,Math.ceil(list.length/10));
   S.tpage=Math.min(Math.max(1,S.tpage),pages);
   const rows=list.slice((S.tpage-1)*10,S.tpage*10);
-  if(!rows.length){
-    const filtering=(S.tq||'').trim()||(S.tf&&S.tf!=='all');
-    return `<div class="card"><div class="empty">${filtering?`${I('sad',40)}<div>No matching trades</div>`:viewOf('trades')==='paper'?'No paper trades in this period. Open Paper trading, go to Ledger and tap Add to journal.':emptyMsg()}</div></div>`;
-  }
-  const tot={};list.forEach(t=>{tot[t.date]=(tot[t.date]||0)+pnl(t)});
-  const days=[];rows.forEach(t=>{const g=days[days.length-1];if(g&&g.d===t.date)g.r.push(t);else days.push({d:t.date,r:[t]})});
-  const td=today();
-  return days.map(g=>{const n=tot[g.d];return `<section class="jday"><div class="jdh ${n>0?'g':n<0?'r':'n'}"><span class="jd">${jDate(g.d)}${g.d===td?'<span class="jtoday">Today</span>':''}</span><b class="${cls(n)}">${money(n)}</b></div>${g.r.map(jRow).join('')}</section>`}).join('')
-  +(pages>1?`<div class="pager"><button class="btn ghost small" data-act="pg" data-d="-1" ${S.tpage<=1?'disabled':''}>Previous</button><span class="k">Page ${S.tpage} of ${pages}</span><button class="btn ghost small" data-act="pg" data-d="1" ${S.tpage>=pages?'disabled':''}>Next</button></div>`:'');
+  const net=list.reduce((a,t)=>a+pnl(t),0);
+  const dayT={};list.forEach(t=>dayT[t.date]=(dayT[t.date]||0)+pnl(t));
+  let out='';let last='';
+  rows.forEach(t=>{if(t.date!==last){last=t.date;out+=`<div class="jx-dh"><span>${fmtD(t.date)}</span><b class="${cls(dayT[t.date])}">${money(dayT[t.date])}</b></div>`}out+=jxRow(t)});
+  const chips=[['all','All',base.length],['win','Win',wN],['loss','Loss',lN]].map(([k,l,n])=>`<button class="jx-chip ${k} ${res===k?'on':''}" data-act="jx-res" data-v="${k}" aria-pressed="${res===k}">${l}<b>${n}</b></button>`).join('');
+  const emptyTxt=(q||res!=='all')?`${I('search',34)}<div>No trades match your filters</div>`:(paper?'No paper trades in this period. Open Paper trading, go to Ledger and tap Add to journal.':emptyMsg());
+  return `<div class="jx-chips">${chips}</div>
+  <div class="jx-sum"><span>${list.length} trade${list.length===1?'':'s'}</span><b class="${cls(net)}">${money(net)}</b></div>
+  ${rows.length?out+(pages>1?`<div class="pager"><button class="btn ghost small" data-act="pg" data-d="-1" ${S.tpage<=1?'disabled':''}>Previous</button><span class="k">Page ${S.tpage} of ${pages}</span><button class="btn ghost small" data-act="pg" data-d="1" ${S.tpage>=pages?'disabled':''}>Next</button></div>`:''):`<div class="card"><div class="empty">${emptyTxt}</div></div>`}`;
 }
 function tradesPage(){
-  const paper=viewOf('trades')==='paper',r=S.R.trades,f=S.tf||'all';
-  const sync=paper?'':S.connected
-    ?`<button class="jchip" data-act="fetch-trades" aria-label="Sync trades from ${esc(S.broker||'broker')}">${I('refresh',16)}Sync</button>`
-    :`<button class="jchip" data-act="sheet">${I('refresh',16)}Connect broker</button>`;
-  return `<div class="jwrap">
-  <div class="jhead">
-    <div class="jtog" role="group" aria-label="Real or paper trades">${[['real','Real'],['paper','Paper']].map(([x,l])=>`<button class="${viewOf('trades')===x?'on '+x:''}" data-act="view-set" data-k="trades" data-v="${x}" aria-pressed="${viewOf('trades')===x}">${l}</button>`).join('')}</div>
-    <div class="jact">${sync}<button class="jadd" data-act="add-trade" aria-label="Add manual trade">${I('plus',18)}Add trade</button></div>
-  </div>
-  ${paper?'<div class="jnote">Practice trades only. Not part of your real performance.</div>':''}
-  <label class="jsearch">${I('search',19)}<input type="search" data-jq placeholder="Search symbol or setup" value="${esc(S.tq||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search trades"></label>
-  <div class="jfrow">
-    <div class="jseg" role="group" aria-label="Filter trades">${J_FILTERS.map(([v,l])=>`<button class="${f===v?'on '+v:''}" data-act="j-flt" data-v="${v}" aria-pressed="${f===v}">${l}</button>`).join('')}</div>
-    ${paper?'':`<button class="jchip ntd" data-act="ntdp-open">${I('shield',16)}No trade day</button>`}
-  </div>
-  <div class="jrng" role="group" aria-label="Date range">${J_RANGES.map(([v,l])=>`<button class="${r.mode===v?'on':''}" data-act="j-rng" data-v="${v}" aria-pressed="${r.mode===v}">${v==='custom'?I('calendar',15):''}${l}</button>`).join('')}</div>
-  ${r.mode==='custom'?`<div class="range">
-    <label><span>From</span><input type="date" data-rng="trades" data-side="from" value="${r.from}" ${r.to?`max="${r.to}"`:''}></label>
-    <label><span>To</span><input type="date" data-rng="trades" data-side="to" value="${r.to}" ${r.from?`min="${r.from}"`:''}></label></div>`:''}
-  <div id="jlist">${jBody()}</div>
+  const v=viewOf('trades'),paper=v==='paper',r=S.R.trades,q=S.tq||'';
+  const seg=[['real','Real'],['paper','Paper']].map(([x,l])=>`<button class="${v===x?'on '+x:''}" data-act="view-set" data-k="trades" data-v="${x}" aria-pressed="${v===x}"><i></i>${l}</button>`).join('');
+  const per=JX_PERIODS.map(([x,l])=>`<button class="${r.mode===x?'on':''}" data-act="jx-per" data-v="${x}" aria-pressed="${r.mode===x}">${x==='custom'?I('calendar',14):''}${l}</button>`).join('');
+  const per7=['today','7d','30d','custom'].includes(r.mode);
+  const dates=r.mode==='custom'?`<div class="jx-dates"><label><span>From</span><input type="date" data-rng="trades" data-side="from" value="${r.from}" ${r.to?`max="${r.to}"`:''}></label><label><span>To</span><input type="date" data-rng="trades" data-side="to" value="${r.to}" ${r.from?`min="${r.from}"`:''}></label></div>`:'';
+  const tools=`<div class="jx-tools">${paper?'':(S.connected
+      ?`<button class="jx-tb on" data-act="sheet">${S.broker?bIcon(S.broker,16):'<span class="dot"></span>'}${esc(S.broker||'Broker')}</button><button class="jx-tb" data-act="fetch-trades">${I('refresh',15)}Sync</button>`
+      :`<button class="jx-tb" data-act="sheet">${I('refresh',15)}Connect broker</button>`)}<button class="jx-tb" data-act="csv">${I('download',15)}CSV</button>${paper?'':`<button class="jx-tb amber" data-act="ntdp-open">${I('shield',15)}No trade day</button>`}</div>`;
+  return `<div class="jx">
+  <div class="jx-top"><div class="jx-seg" role="group" aria-label="Real or paper trades">${seg}</div><button class="jx-add" data-act="add-trade" aria-label="Add manual trade">${I('plus',18)}Add</button></div>
+  ${paper?'<div class="ptx-flag">PAPER TRADE · practice results only, not part of your real performance</div>':''}
+  <div class="jx-search">${I('search',17)}<input type="text" inputmode="search" autocomplete="off" placeholder="Search scrip, setup, note…" data-jx="q" value="${esc(q)}">${q?`<button data-act="jx-qclear" aria-label="Clear search">${I('x',16)}</button>`:''}</div>
+  <div class="jx-per" role="group" aria-label="Date range">${per}</div>
+  ${dates}
+  ${tools}
+  <div id="jx-body">${jxBody()}</div>
   </div>`;
 }
 
@@ -6071,8 +6076,9 @@ function act(a,el){
     case 'mside':S.mform.side=el.dataset.v;return render();
     case 'save-manual-trade':return saveManualTrade();
     case 'pg':S.tpage+=+el.dataset.d;return render(true);
-    case 'j-flt':S.tf=el.dataset.v;S.tpage=1;return render();
-    case 'j-rng':S.R.trades.mode=el.dataset.v;S.tpage=1;return render();
+    case 'jx-per':S.R.trades.mode=el.dataset.v;S.tpage=1;return render();
+    case 'jx-res':S.tres=el.dataset.v;S.tpage=1;return render();
+    case 'jx-qclear':S.tq='';S.tpage=1;return render();
     case 'view-set':return go(()=>{S.view=S.view||{};S.view[el.dataset.k]=el.dataset.v;S.tpage=1;S.misExpand=false;S.profExpand=false;S.mostExpand=false;S.misErr='';S.chartSel={}});
     case 'atab':S.R.analytics.mode=el.dataset.v;return render();
     case 'mis-ai':return misAI();
@@ -6223,8 +6229,7 @@ function onField(e){
   if(t.dataset.cp){S.cpDraft=S.cpDraft||{};S.cpDraft[t.dataset.cp]=t.value}
 }
 document.addEventListener('input',onField);
-document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.jq!==undefined){S.tq=t.value;S.tpage=1;const el=document.getElementById('jlist');if(el)el.innerHTML=jBody()}});
-document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.classList&&t.classList.contains('jrow')){e.preventDefault();t.click()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.jx==='q'){S.tq=t.value;S.tpage=1;const b=document.getElementById('jx-body');if(b)b.innerHTML=jxBody();const w=t.parentNode,x=w.querySelector('[data-act="jx-qclear"]');if(t.value&&!x){const bt=document.createElement('button');bt.setAttribute('data-act','jx-qclear');bt.setAttribute('aria-label','Clear search');bt.innerHTML=I('x',16);w.appendChild(bt)}else if(!t.value&&x)x.remove()}});
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.pt;if(k==='q')ptSuggest(e.target.value);if(k==='qty'){ptBtnPaint();document.querySelectorAll('[data-act="pt-qset"]').forEach(b=>b.classList.toggle('on',b.dataset.v===e.target.value))}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.pt==='q'){e.preventDefault();e.target.blur();ptFind()}});
 function canvasToBlob(c,type,q){return new Promise(res=>c.toBlob(res,type,q));}
