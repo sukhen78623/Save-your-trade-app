@@ -1643,7 +1643,7 @@ function friendlyError(e){
   if(/rate limit/i.test(m))return 'Too many attempts. Please wait a few minutes and try again';
   if(/only request this after|security purposes/i.test(m))return 'Please wait a minute before asking for another link';
   if(/failed to fetch|network/i.test(m))return 'No internet connection. Please try again';
-  return m;
+  return esc(m);
 }
 /* Google login on an account that was first registered with email + password:
    show "already registered" and sign this Google session out (other devices stay logged in) */
@@ -1664,20 +1664,6 @@ async function initSession(){
   if(!sb){S.error='App could not connect. Please reload';return render();}
   S.busy='Loading';render();
   try{
-    try{
-      const hash=window.location.hash||'';
-      const params=new URLSearchParams(hash.replace(/^#/,''));
-      const packed=params.get('syt_session');
-      if(packed){
-        const b64=packed.replace(/-/g,'+').replace(/_/g,'/');
-        const padded=b64+'==='.slice((b64.length+3)%4);
-        const data=JSON.parse(atob(padded));
-        if(data&&data.a&&data.r){
-          await sb.auth.setSession({access_token:data.a,refresh_token:data.r});
-          history.replaceState(null,'',window.location.pathname+window.location.search);
-        }
-      }
-    }catch(e){console.error('Session transfer failed',e)}
     await handleGoogleReturn();
     const {data}=await sb.auth.getSession();
     if(data&&data.session){
@@ -2558,7 +2544,7 @@ function tradeRow(t,withEdit=true){
   return `<div class="trade"><i class="bar3 ${p>0?'gbg':p<0?'rbg':'nbg'}"></i>
     <div class="tl">
       <div class="d"><b>${esc(t.scripName||'—')}</b><span class="pill">${cap(t.side)}</span>${isPaper(t)?`<span class="pill ptp">PAPER TRADE</span>`:`${brokerLabel(t.broker)?`<span class="pill bk">${esc(brokerLabel(t.broker))}</span>`:''}${t.source==='manual'?`<span class="pill mn">Manual</span>`:''}`}${flagPills(t)}</div>
-      <div class="px">${fmtD(t.date)} • ${t.time} &nbsp; Entry <b>${num(t.entry)}</b> &nbsp; Exit <b>${num(t.exit)}</b></div>
+      <div class="px">${fmtD(t.date)} • ${esc(t.time)} &nbsp; Entry <b>${num(t.entry)}</b> &nbsp; Exit <b>${num(t.exit)}</b></div>
       ${flagNote(t)}${journaled?`<div class="tag">Journal added</div>`:''}
     </div>
     <div class="tr"><div class="amt ${cls(p)}">${money(p)}</div><div class="sub">${p>0?'Profit':p<0?'Loss':'No gain, no loss'}</div></div>
@@ -3812,7 +3798,7 @@ function settingsPage(){
     ${li('check','Pre-market checklist','sub-pm',`<span class="r">${pmGet().items.length} rules</span>`)}
     ${li('bank','Capital & 50-30-20 planner','sub-cap',`<span class="r">${capGet().startCap?'Active':'Not set'}</span>`)}
   </div>
-  <div class="k" id="syncnote" style="margin:8px 4px 0">${syncText()}</div>
+  <div class="k" id="syncnote" style="margin:8px 4px 0">${esc(syncText())}</div>
   <div class="sec">Information</div>
   <div class="list">
     ${li('file','Terms and conditions','sub-terms')}
@@ -4728,6 +4714,17 @@ function shell(inner,withNav){
   </div>${withNav?bottomNav():''}`;
 }
 function subscribeUrl(){return 'https://saveyourtrade.in/profile'}
+function lockedView(){
+  const nm=esc((S.user&&S.user.first)||'');
+  return `<div class="screen"><div class="grow"><div class="card" style="text-align:center;padding:48px 24px;max-width:420px;margin:60px auto 0">
+    ${I('card',40)}
+    <h2 style="margin:16px 0 8px">Hello${nm?', '+nm:''} \u{1F44B}</h2>
+    <h3 style="margin:0 0 10px">Your plan has expired</h3>
+    <p class="k" style="margin-bottom:22px">Your free trial or subscription has ended. Please subscribe to continue using Save Your Trade.</p>
+    <a class="btn primary" style="display:inline-flex" href="${subscribeUrl()}">Subscribe now</a>
+    <div style="margin-top:14px"><button class="btn ghost" data-act="logout">Logout</button></div>
+  </div></div></div>`;
+}
 function expiredPage(){
   return `<div class="screen"><div class="grow"><div class="card" style="text-align:center;padding:48px 24px;max-width:420px;margin:40px auto">
     ${I('card',40)}
@@ -4737,7 +4734,7 @@ function expiredPage(){
   </div></div></div>`;
 }
 function mainView(){
-  const gated=new Set(['dashboard','trades','analytics']);
+  const gated=new Set(['dashboard','trades','analytics','learn']);
   const blocked=S.subStatus==='expired'&&gated.has(S.tab);
   const pages={dashboard,trades:tradesPage,learn:learnPage,analytics:analyticsPage,settings:settingsPage};
   const content=blocked?expiredPage():pages[S.tab]();
@@ -4911,7 +4908,7 @@ function editPage(){
       <div class="kv"><span>Broker</span><span class="bwrap">${brokerLabel(t.broker)?bIcon(t.broker,20):''}${esc(brokerLabel(t.broker)||'—')}</span></div>
       <div class="kv"><span>Scrip name</span><span>${esc(t.scripName||'—')}</span></div>
       <div class="kv"><span>Entry date</span><span>${fmtD(t.date)}</span></div>
-      <div class="kv"><span>Entry time</span><span>${t.time}</span></div>
+      <div class="kv"><span>Entry time</span><span>${esc(t.time)}</span></div>
       <div class="kv"><span>Buy/Sell</span><span>${cap(t.side)}</span></div>
       <div class="kv"><span>Entry price</span><span>${num(t.entry)}</span></div>
       <div class="kv"><span>Exit price</span><span>${num(t.exit)}</span></div>
@@ -5204,9 +5201,21 @@ function setLoader(msg){
 }
 function render(top=false){
   ptSyncTrades();
+  if(S.user&&S.subStatus==='expired'){
+    S.sub=null;S.sheet=false;S.tour=null;S.shotView=null;S.ntdModal=false;S.ntdPick=false;S.changeModal=false;S.goalConfirm=false;S.instModal=false;S.delModal=false;
+  }
   const y=window.scrollY;
   const fresh=ovFresh;ovFresh=false;
   let html;
+  const locked=!!(S.user&&S.subStatus==='expired');
+  if(locked){
+    html=lockedView();
+    if(S.logoutModal)html+=logoutView(fresh);
+    try{document.body.style.overflow=''}catch(e){}
+    app.classList.toggle('enter',top);app.classList.remove('noshell');
+    app.innerHTML=html;setLoader(S.busy);window.scrollTo(0,0);
+    return;
+  }
   if(S.sub)html=S.user?shell(`<div class="subwrap${S.sub==='edit'?' wide':''}">${subView()}</div>`,['replay','rppick','paper','ptorder'].includes(S.sub)):subView();
   else if(S.user)html=mainView();else html=authView();
   if(S.sheet)html+=sheetView(fresh);
