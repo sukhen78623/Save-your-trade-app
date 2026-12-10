@@ -1262,7 +1262,6 @@ var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 <div id="ldr" role="status" aria-live="polite"><div class="lmark"><svg viewBox="0 0 64 64" aria-label="Save Your Trade"><defs><linearGradient id="ldrg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--mark-a)"/><stop offset="1" style="stop-color:var(--mark-b)"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ldrg)"/><path d="M22 11H42Q45 11 45 14V53L32 43.5L19 53V14Q19 11 22 11Z" fill="#fff" fill-opacity=".97"/><path class="tj-line" d="M25 35L30.5 29.5L34.5 33L40 25.5" fill="none" stroke="var(--mark-b)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="lbar"><i></i></div><div class="ltxt" id="ldrTxt">Loading</div></div>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="https://accounts.google.com/gsi/client" async defer onload="window.gisLoaded&&window.gisLoaded()"></script>
 <script>
 const SUPABASE_URL='https:'+'/'+'/clnhiudhlqwodrhinepg.supabase.co';
 const SUPABASE_KEY='sb_publishable_DST2x9Hm_a5WJkIu6z4u9w_yKmfC-OY';
@@ -1725,6 +1724,14 @@ function googleOnEmailAccount(sess){
     return new Date(em.created_at)<new Date(go.created_at);
   }catch(e){return false}
 }
+/* The app has no login of its own. Anyone without a valid session goes to the Save Your Trade login page. */
+const AUTH_URL='https://saveyourtrade.in/auth';
+const ONBOARD_URL='https://saveyourtrade.in/onboarding';
+let _leaving=false;
+function toAuth(msg){
+  if(_leaving)return;_leaving=true;
+  try{window.location.replace(AUTH_URL+'?next=app'+(msg?'&err='+encodeURIComponent(msg):''))}catch(e){window.location.href=AUTH_URL}
+}
 async function initSession(){
   if(!sb){S.error='App could not connect. Please reload';return render();}
   S.busy='Loading';render();
@@ -1736,11 +1743,18 @@ async function initSession(){
         S.authMode='reset';S.form={};S.error='';
       }else if(googleOnEmailAccount(data.session)){
         try{await sb.auth.signOut({scope:'local'})}catch(e){console.error(e)}
-        S.authMode='login';S.error=MSG_EMAIL_ACCOUNT;
+        return toAuth(MSG_EMAIL_ACCOUNT);
+      }else if(!data.session.user.email_confirmed_at){
+        try{await sb.auth.signOut({scope:'local'})}catch(e){console.error(e)}
+        return toAuth('Please confirm your email from the link we sent you, then login');
+      }else if(((data.session.user.user_metadata||{}).onboarding)==='pending'){
+        _leaving=true;window.location.replace(ONBOARD_URL);return;
       }else{await loadAll(data.session);S.tab='dashboard';}
-    }else if(HASH_ERR){
-      S.error='This email link is invalid or has expired. To reset your password, tap Forget password and ask for a new link.';
-      try{history.replaceState(null,'',window.location.pathname+window.location.search)}catch(e){}
+    }else if(IS_RECOVERY){
+      /* a password reset link without a session cannot continue */
+      return toAuth('This reset link is invalid or has expired. Please use Forgot password again.');
+    }else{
+      return toAuth(HASH_ERR?'This email link is invalid or has expired. Please login, or sign up again.':'');
     }
   }catch(e){console.error(e)}
   S.busy=null;render(true);
@@ -1825,8 +1839,15 @@ async function saveReset(){
   }catch(e){console.error(e);S.busy=null;S.error=friendlyError(e);render()}
 }
 function authView(){
-  if(S.authMode==='forgot')return forgotView();
   if(S.authMode==='reset')return resetView();
+  setTimeout(()=>toAuth(),30);
+  return `<div class="screen auth"><div class="grow">
+    <div class="brand"><div class="logo">${logoMark(72)}</div><h1>Save Your Trade</h1><p>Taking you to login…</p></div>
+    <a class="btn" href="${AUTH_URL}?next=app" style="text-align:center;text-decoration:none">Continue to login</a>
+  </div>${foot()}</div>`;
+}
+function _oldAuthView(){
+  if(S.authMode==='forgot')return forgotView();
   const login=S.authMode==='login';
   return `<div class="screen auth"><div class="grow">
     <div class="brand"><div class="logo">${logoMark(72)}</div><h1>Save Your Trade</h1><p>Trading journal & discipline tracker</p></div>
@@ -5520,6 +5541,7 @@ function gKeep(k,v){try{localStorage.setItem(k,v)}catch(e){try{sessionStorage.se
 function gTake(k){let v=null;try{v=localStorage.getItem(k);localStorage.removeItem(k)}catch(e){}if(v===null){try{v=sessionStorage.getItem(k);sessionStorage.removeItem(k)}catch(e){}}return v}
 function gRand(){const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a).map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function signInWithGoogle(){
+  return toAuth();
   if(!sb){S.error='App could not connect. Please reload';return render();}
   S.error='';S.busy='Opening Google login';render();
   try{
@@ -5556,6 +5578,7 @@ async function handleGoogleReturn(){
   }catch(e){console.error(e);S.error=friendlyError(e)}
 }
 async function submitAuth(){
+  return toAuth();
   if(!sb){S.error='App could not connect. Please reload';return render();}
   const f=S.form;
   try{
@@ -6021,7 +6044,7 @@ async function sendFeedback(){
   S.error='';S.fbSent=true;render(true);
 }
 function doLogout(){
-  S.logoutModal=false;
+  S.logoutModal=false;_leaving=true;
   /* Clear the session locally and switch screens immediately; the sign-out call to
      Supabase (scope:'local', so it only clears this device, no server round-trip to wait on)
      runs in the background instead of blocking the UI */
@@ -6029,14 +6052,14 @@ function doLogout(){
   ['sy-mis-ai','sy-mis-sum','sy-mis-block'].forEach(k=>safeStorage.removeItem(k));
   S._st={};S._fm=null;S._gm={};S.rlDraft=null;S.cpDraft=null;S.gdraft=null;S.gedit=null;S.pmAdd='';S.ntdDraft=null;S.ntdModal=false;S.ntdPick=false;S.goalConfirm=false;S.calDay=null;S.syncErr=false;
   S.misAI=null;S.misSum={};S.misTried={};S.misBusy=false;S.misQ=false;S.misErr='';S.misExpand=false;S.profExpand=false;S.mostExpand=false;S.chartSel={};
-  sb.auth.signOut({scope:'local'}).catch(e=>console.error(e));
+  sb.auth.signOut({scope:'local'}).catch(e=>console.error(e)).finally(()=>{window.location.replace(AUTH_URL)});
 }
 
 function act(a,el){
   switch(a){
-    case 'mode-login':return go(()=>{S.authMode='login';S.info=''});
+    case 'mode-login':return toAuth();
     case 'mode-signup':window.location.href='https://saveyourtrade.in/auth?mode=signup';return;
-    case 'forgot':return go(()=>{S.authMode='forgot';S.info=''});
+    case 'forgot':return toAuth();
     case 'send-reset':return sendReset();
     case 'save-reset':return saveReset();
     case 'google-login':return signInWithGoogle();
