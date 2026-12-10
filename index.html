@@ -6035,7 +6035,7 @@ function doLogout(){
 function act(a,el){
   switch(a){
     case 'mode-login':return go(()=>{S.authMode='login';S.info=''});
-    case 'mode-signup':return go(()=>{S.authMode='signup';S.info=''});
+    case 'mode-signup':window.location.href='https://saveyourtrade.in/auth?mode=signup';return;
     case 'forgot':return go(()=>{S.authMode='forgot';S.info=''});
     case 'send-reset':return sendReset();
     case 'save-reset':return saveReset();
