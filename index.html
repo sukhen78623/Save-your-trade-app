@@ -1840,7 +1840,8 @@ async function saveReset(){
 }
 function authView(){
   if(S.authMode==='reset')return resetView();
-  setTimeout(()=>toAuth(),30);
+  /* render() also draws this screen while the session is still loading, so redirect only if nobody is logged in once loading has finished */
+  setTimeout(()=>{if(!S.busy&&!S.user)toAuth()},30);
   return `<div class="screen auth"><div class="grow">
     <div class="brand"><div class="logo">${logoMark(72)}</div><h1>Save Your Trade</h1><p>Taking you to login…</p></div>
     <a class="btn" href="${AUTH_URL}?next=app" style="text-align:center;text-decoration:none">Continue to login</a>
