@@ -11,16 +11,16 @@
 :root[data-theme=dark]{--bg:#111314;--surface:#181a1c;--line:#2c3033;--text:#ecedee;--muted:#9a9fa3;--faint:#737a7f;--green:#62a96d;--red:#c6453b}
 html,body{margin:0;background:var(--bg)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-#offl{position:fixed;inset:0;z-index:9500;background:var(--bg);color:var(--text);display:flex;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 22px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto;font-family:'Plus Jakarta Sans',var(--font,system-ui,sans-serif);animation:ofIn .35s ease both}
+#offl{position:fixed;inset:0;z-index:9500;background:var(--bg);color:var(--text);display:flex;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 22px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto;font-family:'Roboto',system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;animation:ofIn .35s ease both}
 #offl .of-in{width:100%;max-width:360px;text-align:center}
 #offl .of-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:16px}
-#offl .of-chip{font:600 12px/1 var(--font,system-ui,sans-serif);padding:6px 9px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+#offl .of-chip{font-weight:500;font-size:12px;line-height:1;font-family:inherit;padding:6px 9px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
 #offl .of-chip.dn b{color:var(--red)}
 #offl .of-chip.up b{color:var(--green)}
 #offl svg.of-art{width:100%;height:auto;display:block;margin:0 auto 18px}
-#offl h2{margin:0 0 8px;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.2;color:var(--text)}
+#offl h2{margin:0 0 8px;font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.2;color:var(--text)}
 #offl p{margin:0 auto;max-width:300px;color:var(--muted);font-size:13px;line-height:1.55}
-#offl .of-btn{margin-top:20px;min-height:46px;padding:0 26px;border-radius:12px;border:0;background:linear-gradient(135deg,#5d9d67,#45834f);color:#fff;font:600 14px var(--font,system-ui,sans-serif);cursor:pointer}
+#offl .of-btn{margin-top:20px;min-height:44px;padding:0 26px;border-radius:10px;border:1px solid #43804d;background:linear-gradient(135deg,#5d9d67 0%,#45834f 100%);color:#fff;font-weight:500;font-size:14px;font-family:inherit;cursor:pointer}
 #offl .of-msg{min-height:18px;margin-top:12px;font-size:12px;color:var(--muted)}
 #offl .of-safe{margin-top:14px;font-size:12px;color:var(--faint,var(--muted))}
 #offl .of-c{transform-box:fill-box;transform-origin:50% 100%;animation:ofPop .5s ease-out both}
