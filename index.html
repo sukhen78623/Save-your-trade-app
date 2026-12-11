@@ -975,6 +975,17 @@ textarea.ta:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)
 .ptx-wl-n small{font-size:11px;color:var(--muted)}
 .ptx-wl-i{width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);font-size:18px;display:grid;place-items:center}
 .ptx-wl-i.on{color:#b88424;border-color:#e6cf9a}
+.ptx-wl-p{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;padding:0 6px}
+.ptx-wl-r.exp .ptx-wl-n{opacity:.55}
+.ptx-wl-tip{font-size:12px;line-height:1.5;color:var(--muted);padding:2px 4px 8px}
+.ptx-sug-r{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.ptx-sug-r:last-child{border-bottom:0}
+.ptx-sug .ptx-sug-r>button:first-child{flex:1;border-bottom:0}
+.ptx-sug .ptx-sug-r .ptx-wl-i{flex:none;justify-content:center;padding:0;margin-right:8px;border:1px solid var(--line);font-weight:400;font-size:17px}
+.ptx-sug .ptx-sug-r .ptx-wl-i.on{color:#b88424;border-color:#e6cf9a}
+.ptx-swap.ptx-wl-s{font-size:16px}
+.ptx-swap.ptx-wl-s.on{color:#b88424;border-color:#e6cf9a}
+.ptx-acts .ptx-wl-a.on{color:#b88424}
 .ptx-tabs em{font-style:normal;font-size:10px;margin-left:6px;padding:1px 6px;border-radius:99px;background:var(--green-bg);color:var(--green-d)}
 .ptx-switch{margin:0 0 10px}
 .ptx-grow{flex:1;min-width:0;text-align:left}
@@ -4268,6 +4279,7 @@ async function ptTick(){
     const order=S.sub==='ptorder';
     if(order&&P.found)add(P.found.exch,P.found.token);
     if(order&&P.kind==='opt')add('NSE',PT_IDX[P.und]);
+    if(!order&&P.tab==='wl'){const w=ptWl(),n=mktIST();[...w.my,...w.fav].forEach(x=>{if(x.token&&!(x.exch==='NFO'&&ptExpDue(x.disp,n)))add(x.exch,x.token)})}
     if(!items.length)return;
     if(!(await ptFetch(items,order)))return;
     if(S.sub!=='paper'&&S.sub!=='ptorder')return;
@@ -4409,7 +4421,7 @@ function paperPage(){
         <div class="ptx-r"><span class="amt ${cls(v)}" data-pnl="${p.id}">${has?money(v):'–'}</span><span data-pct="${p.id}">${has&&p.mrg?(v/p.mrg*100).toFixed(2)+'%':''}</span></div></div>
       <div class="ptx-cells"><div><span>Avg</span><b>${pf(p.avg)}</b></div><div><span>LTP</span><b data-ltp="${ptKey(p)}">${has?pf(ltp):'–'}</b></div><div><span>Stop loss</span><b>${p.sl?pf(p.sl):'–'}</b></div><div><span>Target</span><b>${p.tg?pf(p.tg):'–'}</b></div></div>
       ${ed?`<div class="pt-row"><label class="field"><input type="number" inputmode="decimal" step="0.05" data-pt="sl:${p.id}" placeholder="Stop loss" value="${p.sl||''}"></label><label class="field"><input type="number" inputmode="decimal" step="0.05" data-pt="tg:${p.id}" placeholder="Target" value="${p.tg||''}"></label><button class="btn small" data-act="pt-savesl" data-id="${p.id}">Save</button></div>`:''}
-      <div class="ptx-acts"><button data-act="pt-sled" data-id="${p.id}">${ed?'Close':'Edit SL / Target'}</button><button class="exit" data-act="pt-exit" data-id="${p.id}"${open?'':' disabled'}>Exit position</button></div>
+      <div class="ptx-acts"><button class="ptx-wl-a${ptWlIn(ptWl().my,ptWlItem(p))?' on':''}" data-act="pt-wpos" data-id="${p.id}" ${ptWlBtn(p,1)}</button><button data-act="pt-sled" data-id="${p.id}">${ed?'Close':'Edit SL / Target'}</button><button class="exit" data-act="pt-exit" data-id="${p.id}"${open?'':' disabled'}>Exit position</button></div>
     </div>`}).join('');
   const ordH=d.ord.slice().reverse().slice(0,40).map(o=>`<div class="ptx-le"><div class="ptx-lh"><i class="ptx-side ${o.side}">${o.side==='buy'?'B':'S'}</i><span class="ptx-grow"><b>${esc(o.disp)}</b><span>${o.otype==='LIMIT'?'Limit '+pf(o.limit):'Market'} · Qty ${o.qty} · ${ptTime(o.t)}${o.msg?` · ${esc(o.msg)}`:''}</span></span>${o.status==='OPEN'?`<button class="ptx-chip" data-act="pt-cancel" data-id="${o.id}">Cancel</button>`:`<span class="pill ${o.status==='FILLED'?'bk':''}">${cap(o.status.toLowerCase())}${o.fp?' @ '+pf(o.fp):''}</span>`}</div></div>`).join('');
   const tab=P.tab==='ord'?(ordH?`<div class="ptx-list">${ordH}</div>`:`<div class="empty">No orders yet</div>`)
@@ -4442,22 +4454,47 @@ function paperPage(){
 
 /* ---- watchlist: Nifty by sector (preset), Favourites, My watchlist ---- */
 const PT_WL_SEC=[['Banking',['HDFCBANK','ICICIBANK','SBIN','KOTAKBANK','AXISBANK']],['IT',['TCS','INFY','HCLTECH','WIPRO','TECHM']],['Auto',['MARUTI','TATAMOTORS','M&M','BAJAJ-AUTO','EICHERMOT']],['FMCG',['ITC','HINDUNILVR','NESTLEIND','TATACONSUM','BRITANNIA']],['Energy',['RELIANCE','NTPC','POWERGRID','ONGC','COALINDIA']],['Pharma',['SUNPHARMA','CIPLA','DRREDDY','DIVISLAB','APOLLOHOSP']],['Metal',['TATASTEEL','JSWSTEEL','HINDALCO']],['Finance',['BAJFINANCE','BAJAJFINSV','LT','BHARTIARTL','TITAN']]];
-function ptWl(){const w=stLoad('ptwl',{});return {fav:Array.isArray(w.fav)?w.fav:[],my:Array.isArray(w.my)?w.my:[]}}
-function ptWlRow(x,w,rm){const f=w.fav.includes(x);return `<div class="ptx-wl-r"><button class="ptx-wl-n" data-act="pt-wtrade" data-v="${esc(x)}"><b>${esc(x)}</b><small>NSE · Tap to trade</small></button><button class="ptx-wl-i${f?' on':''}" data-act="pt-wfav" data-v="${esc(x)}" aria-label="${f?'Remove from':'Add to'} favourites" aria-pressed="${f}">${f?'★':'☆'}</button>${rm?`<button class="ptx-wl-i" data-act="pt-wrm" data-v="${esc(x)}" aria-label="Remove ${esc(x)}">${I('x',16)}</button>`:''}</div>`}
+/* items: {disp,sym,exch,token,lot}. Old saves were plain symbol strings, so those are read as NSE stocks */
+function ptWlNorm(a){return (Array.isArray(a)?a:[]).map(x=>typeof x==='string'?{disp:x,sym:x,exch:'NSE'}:x).filter(x=>x&&x.disp)}
+const ptWlSym=x=>String(x.sym||x.disp||'').toUpperCase().replace(/-EQ$/,'');
+const ptWlId=x=>x.exch==='NSE'?'NSE:'+ptWlSym(x):x.exch+':'+x.token;
+const ptWlItem=i=>({disp:i.exch==='NSE'?ptWlSym(i):(i.disp||i.sym),sym:i.sym||i.disp,exch:i.exch||'NSE',token:i.token||'',lot:i.lot||1});
+function ptWl(){const w=stLoad('ptwl',{});return {fav:ptWlNorm(w.fav),my:ptWlNorm(w.my)}}
+const ptWlIn=(l,x)=>{const id=ptWlId(x);return l.some(y=>ptWlId(y)===id)};
+function ptWlFind(id){const w=ptWl();return [...w.my,...w.fav].find(y=>ptWlId(y)===id)||(id.startsWith('NSE:')?{disp:id.slice(4),sym:id.slice(4),exch:'NSE'}:null)}
+function ptWlRow(x,w,rm){
+  const id=ptWlId(x),f=ptWlIn(w.fav,x),fo=x.exch==='NFO',k=x.token?ptKey(x):'',q=k&&PQ.q[k],exp=fo&&ptExpDue(x.disp,mktIST());
+  const sub=fo?(exp?'Expired · remove it':`NFO · Lot ${x.lot||1} · Tap to trade`):'NSE · Tap to trade';
+  return `<div class="ptx-wl-r${exp?' exp':''}"><button class="ptx-wl-n" data-act="pt-wtrade" data-v="${esc(id)}"${exp?' disabled':''}><b>${esc(x.disp)}</b><small>${sub}</small></button>${k&&!exp?`<span class="ptx-wl-p" data-ltp="${esc(k)}">${q&&+q.ltp>0?pf(q.ltp):'–'}</span>`:''}<button class="ptx-wl-i${f?' on':''}" data-act="pt-wfav" data-v="${esc(id)}" aria-label="${f?'Remove from':'Add to'} favourites" aria-pressed="${f}">${f?'★':'☆'}</button>${rm?`<button class="ptx-wl-i" data-act="pt-wrm" data-v="${esc(id)}" aria-label="Remove ${esc(x.disp)}">${I('x',16)}</button>`:''}</div>`}
+function ptWlGroup(l,w,rm){const eq=l.filter(x=>x.exch!=='NFO'),op=l.filter(x=>x.exch==='NFO');if(!eq.length||!op.length)return l.map(x=>ptWlRow(x,w,rm)).join('');return `<div class="ptx-wl-h">Stocks</div>${eq.map(x=>ptWlRow(x,w,rm)).join('')}<div class="ptx-wl-h">Options</div>${op.map(x=>ptWlRow(x,w,rm)).join('')}`}
 function ptWatchHtml(){
   const P=ptS(),w=ptWl(),v=P.wl||'nifty';
   const sw=[['nifty','Nifty sectors'],['fav','Favourites'],['my','My watchlist']].map(([k,l])=>`<button class="${v===k?'on':''}" data-act="pt-wl" data-v="${k}">${l}</button>`).join('');
   let body;
-  if(v==='nifty')body=PT_WL_SEC.map(([sec,l])=>`<div class="ptx-wl-h">${sec}</div>${l.map(x=>ptWlRow(x,w,false)).join('')}`).join('');
-  else if(v==='fav')body=w.fav.length?w.fav.map(x=>ptWlRow(x,w,false)).join(''):'<div class="empty">No favourites yet. Tap ☆ on any stock to add it here.</div>';
-  else body=`<div class="pt-row"><label class="field"><input data-pt="wladd" placeholder="Stock symbol, e.g. ADANIENT" autocapitalize="characters" value="${esc(P.wladd||'')}"></label><button class="btn small" data-act="pt-wadd">Add</button></div>`+(w.my.length?w.my.map(x=>ptWlRow(x,w,true)).join(''):'<div class="empty">Your watchlist is empty. Add a stock symbol above.</div>');
+  if(v==='nifty')body=PT_WL_SEC.map(([sec,l])=>`<div class="ptx-wl-h">${sec}</div>${l.map(x=>ptWlRow({disp:x,sym:x,exch:'NSE'},w,false)).join('')}`).join('');
+  else if(v==='fav')body=w.fav.length?ptWlGroup(w.fav,w,false):'<div class="empty">No favourites yet. Tap ☆ on any stock or contract to add it here.</div>';
+  else body=`<div class="pt-row"><label class="field"><input data-pt="wladd" placeholder="Stock symbol, e.g. ADANIENT" autocapitalize="characters" value="${esc(P.wladd||'')}"></label><button class="btn small" data-act="pt-wadd">Add</button></div><div class="ptx-wl-tip">Tap ☆ in search results, on a loaded contract in New trade, or on any open position to add it here. Option contracts show their live price.</div>`+(w.my.length?ptWlGroup(w.my,w,true):'<div class="empty">Your watchlist is empty. Add a stock symbol above.</div>');
   return `<div class="ptx-switch">${sw}</div><div class="ptx-list ptx-wl">${body}</div>`;
+}
+/* updates every ☆ button for an item in place, so search results and the order ticket are not redrawn */
+const ptWlBtn=(i,lab)=>{const x=ptWlItem(i),id=ptWlId(x),on=ptWlIn(ptWl().my,x);return `data-wid="${esc(id)}"${lab?' data-wlab="1"':''} aria-pressed="${on}" aria-label="${on?'Remove from':'Add to'} watchlist">${lab?(on?'★ In watchlist':'☆ Watchlist'):(on?'★':'☆')}`};
+function ptWlMark(){
+  const ids=new Set(ptWl().my.map(ptWlId));
+  document.querySelectorAll('[data-wid]').forEach(b=>{const on=ids.has(b.dataset.wid);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Remove from watchlist':'Add to watchlist');b.textContent=b.dataset.wlab?(on?'★ In watchlist':'☆ Watchlist'):(on?'★':'☆')});
+}
+function ptWlToggle(i){
+  if(!i)return;const x=ptWlItem(i),w=ptWl(),id=ptWlId(x);
+  if(x.exch!=='NSE'&&!x.token)return toast('Load the contract first');
+  if(ptWlIn(w.my,x)){w.my=w.my.filter(y=>ptWlId(y)!==id);toast('Removed from watchlist')}
+  else{w.my=[...w.my,x];toast(x.disp+' added to watchlist')}
+  stSave('ptwl',w);
+  if(S.sub==='paper'&&ptS().tab==='wl')render();else ptWlMark();
 }
 function ptWlAct(a,x){
   const w=ptWl();x=String(x||'').trim().toUpperCase();
-  if(a==='fav')w.fav=w.fav.includes(x)?w.fav.filter(y=>y!==x):[...w.fav,x];
-  if(a==='rm')w.my=w.my.filter(y=>y!==x);
-  if(a==='add'){if(!/^[A-Z0-9&\-]{2,20}$/.test(x))return toast('Type a valid stock symbol');if(w.my.includes(x))return toast('Already in your watchlist');w.my=[...w.my,x];ptS().wladd=''}
+  if(a==='fav'){const it=ptWlFind(x);if(!it)return;w.fav=ptWlIn(w.fav,it)?w.fav.filter(y=>ptWlId(y)!==x):[...w.fav,ptWlItem(it)]}
+  if(a==='rm'){w.my=w.my.filter(y=>ptWlId(y)!==x)}
+  if(a==='add'){if(!/^[A-Z0-9&\-]{2,20}$/.test(x))return toast('Type a valid stock symbol');const it={disp:x,sym:x,exch:'NSE'};if(ptWlIn(w.my,it))return toast('Already in your watchlist');w.my=[...w.my,it];ptS().wladd=''}
   stSave('ptwl',w);render();
 }
 
@@ -4520,7 +4557,7 @@ function ptOrderPage(){
   const finder=showFind?`<div class="ptx-card"><div class="ptx-switch">${[['eq','Stocks'],['opt','Index options']].map(([k,l])=>`<button class="${P.kind===k?'on':''}" data-act="pt-kind" data-v="${k}">${l}</button>`).join('')}</div>${find}</div>`:'';
   const lot=F&&F.lot||1,sell=P.side==='sell',lim=P.otype==='LIMIT',fo=F&&F.exch==='NFO';
   const slOn=P.risk||P.sl!==''||P.tg!=='';
-  const top=F?`<div class="ptx-sym"><div class="ptx-grow"><b>${esc(F.sym)}</b><span>${fo?`NFO · Lot ${lot}`:'NSE · Equity'}</span></div><div class="ptx-r"><span class="amt" id="ptltp">–</span><span>LTP</span></div><button class="ptx-swap" data-act="pt-fo" title="${P.fo?'Close':'Change stock'}" aria-label="${P.fo?'Close':'Change stock'}">${P.fo?PCI('<path d="M6 6l12 12M18 6L6 18"/>'):PCI('<path d="M7 7h13l-3-3M17 17H4l3 3"/>')}</button></div>`:'';
+  const top=F?`<div class="ptx-sym"><div class="ptx-grow"><b>${esc(F.sym)}</b><span>${fo?`NFO · Lot ${lot}`:'NSE · Equity'}</span></div><div class="ptx-r"><span class="amt" id="ptltp">–</span><span>LTP</span></div><button class="ptx-swap ptx-wl-s${ptWlIn(ptWl().my,ptWlItem(F))?' on':''}" data-act="pt-wfound" ${ptWlBtn(F)}</button><button class="ptx-swap" data-act="pt-fo" title="${P.fo?'Close':'Change stock'}" aria-label="${P.fo?'Close':'Change stock'}">${P.fo?PCI('<path d="M6 6l12 12M18 6L6 18"/>'):PCI('<path d="M7 7h13l-3-3M17 17H4l3 3"/>')}</button></div>`:'';
   const tk=F?`<div class="ptx-card" id="ptticket">
       <div class="pt-s ptx-bs">${seg('pt-side','buy',P.side,'Buy','buy')}${seg('pt-side','sell',P.side,'Sell','sell')}</div>
       <div class="ptx-switch">${[['MARKET','Market'],['LIMIT','Limit']].map(([k,l])=>`<button class="pt-seg${P.otype===k?' on':''}" data-act="pt-otype" data-v="${k}">${l}</button>`).join('')}</div>
@@ -4567,7 +4604,7 @@ function ptField(k,v){
   if(S.sub==='ptorder')ptPaintOrder();
 }
 let PT_SUGT=0,PT_SUGQ='';
-function ptSugPaint(list){const e=document.getElementById('ptsug');if(!e)return;e.innerHTML=list.map(x=>`<button data-act="pt-quick" data-v="${esc(x)}"><span>${esc(x)}</span><small>NSE · Equity</small></button>`).join('')}
+function ptSugPaint(list){const e=document.getElementById('ptsug');if(!e)return;const w=ptWl();e.innerHTML=list.map(x=>{const on=ptWlIn(w.my,{disp:x,exch:'NSE'});return `<div class="ptx-sug-r"><button data-act="pt-quick" data-v="${esc(x)}"><span>${esc(x)}</span><small>NSE · Equity</small></button><button class="ptx-wl-i${on?' on':''}" data-act="pt-wsug" data-v="${esc(x)}" ${ptWlBtn({disp:x,exch:'NSE'})}</button></div>`}).join('')}
 function ptSuggest(v){
   clearTimeout(PT_SUGT);
   const q=String(v||'').trim().toUpperCase();PT_SUGQ=q;
@@ -6203,7 +6240,12 @@ function act(a,el){
     case 'pt-wfav':return ptWlAct('fav',el.dataset.v);
     case 'pt-wrm':return ptWlAct('rm',el.dataset.v);
     case 'pt-wadd':{const i=document.querySelector('[data-pt="wladd"]');return ptWlAct('add',i?i.value:ptS().wladd)}
-    case 'pt-wtrade':{const P=ptS();P.kind='eq';P.q=el.dataset.v;P.found=null;return go(()=>{rpPush();S.sub='ptorder';setTimeout(ptFind,0)})}
+    case 'pt-wtrade':{const P=ptS(),it=ptWlFind(el.dataset.v);if(!it)return;
+      if(it.exch==='NSE'){P.kind='eq';P.q=ptWlSym(it);P.found=null;return go(()=>{rpPush();S.sub='ptorder';setTimeout(ptFind,0)})}
+      P.kind='opt';P.found={...it,sym:it.disp};P.fo=false;P.qty='1';return go(()=>{rpPush();S.sub='ptorder';setTimeout(ptTick,0)})}
+    case 'pt-wsug':return ptWlToggle({disp:el.dataset.v,sym:el.dataset.v,exch:'NSE'});
+    case 'pt-wfound':return ptWlToggle(ptS().found);
+    case 'pt-wpos':return ptWlToggle(ptGet().pos.find(p=>String(p.id)===el.dataset.id));
     case 'pt-edit':{const P=ptS();P.edit=!P.edit;P.amt='';return render()}
     case 'pt-reset':{const a=Math.round(+(ptS().amt||ptGet().start));if(!(a>=100&&a<=100000000))return toast('Enter an amount between ₹100 and ₹10,00,00,000');if(!confirm('Reset your paper account with ₹'+a.toLocaleString('en-IN')+'? All positions, orders and history will be cleared.'))return;ptSave({start:a,bal:a,pos:[],ord:[],hist:[],seq:1});const P=ptS();P.edit=false;P.amt='';P.tab='pos';render();return toast('Account reset')}
     case 'pt-kind':{const P=ptS();P.kind=el.dataset.v;P.found=null;return render()}
