@@ -1243,6 +1243,37 @@ html.sp-skip #splash{display:none}
 @keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#splash .sp-mark svg,#splash .sp-ring,#splash .sp-bm,#splash .sp-name,#splash .sp-tag{animation:none;opacity:1}#splash .sp-ring{opacity:0}#splash .sp-ln{animation:none;stroke-dashoffset:0}}
 </style>
+<style id="pf-css">
+.pf-card{position:relative;overflow:hidden;isolation:isolate;color:#fff;padding:20px 18px;border-radius:20px;background:linear-gradient(145deg,var(--c1),var(--c2));border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -5px 12px rgba(0,0,0,.22),0 6px 0 -2px color-mix(in srgb,var(--c2) 70%,#000),0 16px 30px -10px color-mix(in srgb,var(--c2) 70%,transparent)}
+.pf-card::before{content:"";position:absolute;z-index:-1;width:230px;height:230px;right:-70px;top:-100px;border-radius:50%;background:radial-gradient(circle at 35% 65%,rgba(255,255,255,.38),rgba(255,255,255,.04) 70%)}
+.pf-card::after{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:46%;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.03));border-radius:0 0 50% 50%/0 0 28% 28%}
+.pf-top{display:flex;align-items:center;gap:14px}
+.pf-av{width:66px;height:66px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:700;background:linear-gradient(145deg,rgba(255,255,255,.42),rgba(255,255,255,.10));border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 2px 3px rgba(255,255,255,.5),0 8px 16px rgba(0,0,0,.28);text-shadow:0 2px 3px rgba(0,0,0,.3)}
+.pf-id{min-width:0;flex:1}
+.pf-id h2{margin:0;font-size:18px;font-weight:600;color:#fff;overflow-wrap:anywhere;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.pf-id p{margin:2px 0 8px;font-size:12px;color:rgba(255,255,255,.86);overflow-wrap:anywhere}
+.pf-tags{display:flex;flex-wrap:wrap;gap:6px}
+.pf-tags>span{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;padding:4px 9px;border-radius:99px}
+.pf-tags .pf-lv{background:linear-gradient(180deg,#fff,#e9eef0);color:var(--c2);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.pf-tags .pf-next{border:1px dashed rgba(255,255,255,.6);color:#fff}
+.pf-plan{font-size:11.5px;color:rgba(255,255,255,.9);margin-top:6px}
+.pf-plan.off{color:#ffd0d0;font-weight:600}
+.pf-prog{height:8px;border-radius:99px;background:rgba(0,0,0,.25);box-shadow:inset 0 1px 3px rgba(0,0,0,.35);overflow:hidden;margin-top:16px}
+.pf-prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(180deg,#fff,rgba(255,255,255,.72))}
+.pf-hint{font-size:11.5px;color:rgba(255,255,255,.88);margin-top:7px}
+.pf-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0;border-radius:14px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 14px rgba(0,0,0,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pf-stats>div{padding:11px 2px;text-align:center;border-left:1px solid rgba(255,255,255,.2)}
+.pf-stats>div:first-child{border-left:0}
+.pf-stats b{display:block;font-size:16px;font-weight:700;color:#fff}
+.pf-stats span{display:block;font-size:10.5px;color:rgba(255,255,255,.82);margin-top:2px}
+.pf-card .pf-edit{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,#fff,#e8edef);color:var(--c2);border:0;font-weight:600;box-shadow:0 4px 0 rgba(0,0,0,.2),0 8px 16px rgba(0,0,0,.2)}
+.pf-card .pf-edit:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.pf-card.elite{border-color:rgba(232,196,106,.7)}
+.pf-card.elite .pf-id h2,.pf-card.elite .pf-stats b{color:#f1d58a}
+.pf-card.elite .pf-av{border-color:#e8c46a;color:#f1d58a}
+.pf-card.elite .pf-tags .pf-lv,.pf-card.elite .pf-edit,.pf-card.elite .pf-prog i{background:linear-gradient(180deg,#f6dc95,#c99a35);color:#1a1405}
+.pf-h{font-size:17px;font-weight:600;margin:28px 2px 14px}
+</style>
 <style id="ui-unify">
 input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-align:left;font-family:inherit;color:var(--text)}
 input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.4em}
@@ -2460,7 +2491,7 @@ const FRIEND={
   lastWin:["Good last session. Same calm today.","Nice last session. No need to chase."],
   noTrade:["No trade yet. Waiting is also a decision.","Patience counts too. Wait for your setup."],
   journal:["A short note on your last trade helps.","Got a minute? Note why you took your last trade."],
-  rules:["Set your daily limits in Settings."],
+  rules:["Set your daily limits in Profile."],
   goalNear:["You are close to your goal. Stay steady.","So close to your goal. Same calm."],
   goalDone:["Goal done! Enjoy it, you earned it."]
 };
@@ -3923,15 +3954,71 @@ function subLabel(){
   if(S.subStatus==='trial')return`<span class="r" style="color:var(--green-d);font-weight:500">Trial active</span>`;
   return`<span class="r" style="color:var(--red-d,#e5484d);font-weight:500">Plan expired</span>`;
 }
+/* ===== Profile tab: trader card with current and next level badge (real trades only, paper trades are not counted) ===== */
+const PROFILE_URL='https://saveyourtrade.in/profile';
+function traderStats(){
+  const list=sorted(realT()).reverse(),n=list.length,st=stats(list);
+  const flags=list.map(effFlags),kept=flags.filter(f=>!f.notMaintained).length;
+  return {n,st,score:n?Math.round(kept/n*100):0};
+}
+/* level = discipline score together with number of trades, never profit alone */
+const LEVELS=[
+  {name:'New Trader',trades:0,score:0,c1:'#6b7078',c2:'#2b2e33'},
+  {name:'Learner',trades:10,score:0,c1:'#2c4a7c',c2:'#0d1b36'},
+  {name:'Consistent',trades:10,score:60,c1:'#9b1b3c',c2:'#3d0716'},
+  {name:'Disciplined',trades:25,score:80,c1:'#b88a2e',c2:'#4e3508'},
+  {name:'Elite Disciplined',trades:50,score:90,c1:'#34302a',c2:'#050505'}
+];
+function traderLevel(d){
+  let i=0;LEVELS.forEach((l,k)=>{if(d.n>=l.trades&&d.score>=l.score)i=k});
+  const cur=LEVELS[i],next=LEVELS[i+1];
+  if(!next)return {cur,hint:'Top level. Keep following your rules.',pct:100};
+  const need=[];
+  if(d.n<next.trades)need.push((next.trades-d.n)+' more trade'+(next.trades-d.n===1?'':'s'));
+  if(d.score<next.score)need.push(next.score+'% discipline score');
+  const a=next.trades?Math.min(1,d.n/next.trades):1,b=next.score?Math.min(1,d.score/next.score):1;
+  return {cur,hint:need.join(' and ')+' to unlock',pct:Math.round((a+b)/2*100)};
+}
+function profileCard(){
+  const u=S.user,full=((u.first||'')+' '+(u.last||'')).trim()||'My account';
+  const ini=esc(String(u.first||u.email||'?').charAt(0).toUpperCase());
+  const d=traderStats(),lv=traderLevel(d),loading=S.tradesLoading;
+  const plan=S.subStatus==='active'?'Subscribed':S.subStatus==='trial'?'Free trial':'Plan expired';
+  const days=(S.subStatus==='active'||S.subStatus==='trial')?' · '+S.subDaysLeft+' day'+(S.subDaysLeft===1?'':'s')+' left':'';
+  const stat=(k,v)=>`<div><b>${loading?'…':v}</b><span>${k}</span></div>`;
+  const next=LEVELS[LEVELS.indexOf(lv.cur)+1];
+  return `<section class="pf-card${!loading&&!next?' elite':''}" style="--c1:${(loading?LEVELS[0]:lv.cur).c1};--c2:${(loading?LEVELS[0]:lv.cur).c2}">
+    <div class="pf-top">
+      <div class="pf-av">${ini}</div>
+      <div class="pf-id">
+        <h2>${esc(full)}</h2>
+        <p>${esc(u.email)}</p>
+        <div class="pf-tags"><span class="pf-lv">${I('shield',14)}${loading?'Loading':lv.cur.name}</span>${!loading&&next?`<span class="pf-next">Next: ${next.name}</span>`:''}</div>
+        <div class="pf-plan${S.subStatus==='expired'?' off':''}">${plan}${days}</div>
+      </div>
+    </div>
+    <div class="pf-prog"><i style="width:${loading?0:lv.pct}%"></i></div>
+    <div class="pf-hint">${loading?'Reading your trades…':esc(lv.hint)}</div>
+    <div class="pf-stats">
+      ${stat('Trades',d.n)}
+      ${stat('Discipline',d.n?d.score+'%':'–')}
+      ${stat('Win rate',d.n?d.st.rate+'%':'–')}
+      ${stat('Profit factor',d.n?pfStr(d.st.pf):'–')}
+    </div>
+    <button class="btn pf-edit" data-act="web-profile">${I('pencil',17)} Update profile</button>
+  </section>`;
+}
 function settingsPage(){
   const li=(ic,label,act,right='')=>`<button class="li" data-act="${act}">${I(ic,22)}<span class="grow">${label}</span>${right}${I('chev',20)}</button>`;
-  return `<div class="title">Settings</div>
+  return `<div class="title">Profile</div>
   <div class="setwrap">
+  ${profileCard()}
+  <h2 class="pf-h">Settings</h2>
   <div class="sec" style="margin-top:0">Appearance</div>
   <div class="seg appearance" style="margin-bottom:0">${[['auto','Auto','auto'],['light','Light','sun'],['dark','Dark','moon']].map(([k,l,ic])=>`<button class="${S.theme===k?'on':''}" data-act="theme" data-t="${k}">${I(ic,15)}<span>${l}</span></button>`).join('')}</div>
   <div class="sec">Account</div>
   <div class="list">
-    ${li('user','User profile','sub-profile')}
+    ${li('lock','Change password','sub-password')}
     ${li('card','Subscription','sub-subscription',subLabel())}
     ${li('refresh',`Connect with broker${S.connected?`<span class="lsub">${S.broker?bIcon(S.broker,18):'<span class="dot"></span>'}${esc(S.broker||'Broker')} Connected</span>`:''}`,'sheet')}
   </div>
@@ -4893,7 +4980,7 @@ function learnPage(){
     ${card('button','data-act="sub-paper"','paper','Practice','Paper trading','Practise on live prices with a virtual balance. No real orders are sent.')}
   </div>`;
 }
-const NAV=[['dashboard','navHome','Home'],['trades','navTrades','Journal'],['learn','navLearn','Learn'],['analytics','navAnalytics','Analytics'],['settings','navSettings','Settings']];
+const NAV=[['dashboard','navHome','Home'],['trades','navTrades','Journal'],['learn','navLearn','Learn'],['analytics','navAnalytics','Analytics'],['settings','user','Profile']];
 function bottomNav(){
   return `<nav class="bnav">${NAV.map(([k,ic,lb])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-tab="${k}" aria-label="${lb}"><span class="ico">${I(ic,22)}</span>${lb}</button>`).join('')}</nav>`;
 }
@@ -4905,7 +4992,7 @@ function shell(inner,withNav){
       <div class="sbrand">${logoMark(30,'s')}<span class="sname">Save Your Trade</span></div>
       <div class="snav">${NAV.map(([k,ic,lb])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-tab="${k}" aria-label="${lb}"><span class="ico">${I(ic,20)}</span><span class="lb">${lb}</span></button>`).join('')}</div>
       <div class="sfoot">${syncBtn()}
-        <button class="suser" data-act="sub-profile" aria-label="User profile"><span class="av">${ini}</span><span class="stx"><b>${full}</b><span>${esc(S.user.email)}</span></span></button>
+        <button class="suser" data-act="tab" data-tab="settings" aria-label="Profile"><span class="av">${ini}</span><span class="stx"><b>${full}</b><span>${esc(S.user.email)}</span></span></button>
       </div>
     </aside>
     <main class="main">${inner}</main>
@@ -5005,7 +5092,7 @@ function feedbackPage(){
   if(S.fbSent){
     return `<div class="screen"><div class="grow">${bar('Send feedback')}
       <div class="card"><div class="connect"><div class="okc">${checkSvg(92)}</div><div class="ct">Thank you!</div><div class="note">Your feedback helps make Save Your Trade better.</div>
-      <button class="btn" style="margin-top:12px" data-act="fb-done">Back to settings</button></div></div>
+      <button class="btn" style="margin-top:12px" data-act="fb-done">Back to profile</button></div></div>
     </div>${foot()}</div>`;
   }
   const opts=[['glitch','App glitch or bug'],['improve','Improvement idea'],['other','Something else']];
@@ -5291,9 +5378,9 @@ const TOUR=[
   {k:'f',a:'#0e9f8e',nw:1,h:'Paper Trading',p:'Practise with virtual money on live prices. No real order is ever sent, so you can learn without risking a rupee.',
    s:['Open <b>Paper trading</b> from Home, then tap <b>New trade</b>','Pick a stock or Nifty/BankNifty option, then Buy or Sell','Set SL and target, review in <b>Ledger</b>, add to your journal'],art:'paper'},
   {k:'f',a:'#c98a1b',h:'Your rules, your discipline',p:'Set your own daily limits. We never block you. We simply keep count and show your discipline score.',
-   s:['Open <b>Settings</b>, then <b>Discipline rules</b>','Set max trades, max loss and more','Trades that cross a limit are flagged for you'],art:'rules'},
+   s:['Open <b>Profile</b>, then <b>Discipline rules</b>','Set max trades, max loss and more','Trades that cross a limit are flagged for you'],art:'rules'},
   {k:'f',a:'#2a9d8f',h:'Set a goal and chase it',p:'Pick a profit target for a week, a month or your own dates, and watch your progress fill up.',
-   s:['Open <b>Settings</b>, then <b>Trading goal</b>','Choose your dates and target amount','Watch your progress grow in <b>Analytics</b>'],art:'goal'},
+   s:['Open <b>Profile</b>, then <b>Trading goal</b>','Choose your dates and target amount','Watch your progress grow in <b>Analytics</b>'],art:'goal'},
   {k:'f',a:'#7a5bd1',h:'See your trading clearly',p:'Win rate, profit factor, best and worst days, setup performance and a weekly review, all in one place.',
    s:['Open the <b>Analytics</b> tab','Pick the date range you want to study','Read your reports and mistakes summary'],art:'stats'},
   {k:'f',a:'#d6527a',h:'Your month at a glance',p:'A calendar shows every day in green or red. Missed a trade? Add it yourself. Need a copy? Export it.',
@@ -6027,7 +6114,7 @@ async function savePassword(){
   const up=await sb.auth.updateUser({password:p.nw});
   S.busy=null;
   if(up.error){S.error=friendlyError(up.error);return render()}
-  S.pw={cur:'',nw:'',cf:''};S.sub='profile';render(true);toast('Password updated');
+  S.pw={cur:'',nw:'',cf:''};S.sub=null;render(true);toast('Password updated');
 }
 async function saveTrade(){
   const t=S.trades.find(x=>x.id===S.editId);const d=S.draft;
@@ -6199,8 +6286,9 @@ function act(a,el){
     case 'del-trade':S.delModal=true;ovFresh=true;return render();
     case 'confirm-del-trade':return deleteManualTrade();
     case 'back':
-      if(S.sub==='password'||S.sub==='email'){S.sub='profile';}else if(S.sub==='replay'&&S.rpFrom==='pick'){rpStop();S.sub='rppick';}else if(S.sub==='ptorder'){S.sub='paper';}else{S.sub=null;}
+      if(S.sub==='email'){S.sub='profile';}else if(S.sub==='replay'&&S.rpFrom==='pick'){rpStop();S.sub='rppick';}else if(S.sub==='ptorder'){S.sub='paper';}else{S.sub=null;}
       return go(()=>{});
+    case 'web-profile':window.location.href=PROFILE_URL;return;
     case 'sub-profile':return go(()=>{S.draft={...S.user};S.sub='profile'});
     case 'sub-subscription':return go(()=>{S.sub='subscription'});
     case 'sub-password':return go(()=>{S.pw={cur:'',nw:'',cf:''};S.sub='password'});
