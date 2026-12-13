@@ -1260,7 +1260,10 @@ html.sp-skip #splash{display:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pf-edit{background:rgba(255,255,255,.06)}}
 .pf-edit:active{transform:scale(.94)}
 .pf-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:11px}
-.pf-tags>span{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:3px 8px;border-radius:99px;line-height:1.3}
+.pf-tags>span,.pf-tags>button{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:3px 8px;border-radius:99px;line-height:1.3}
+.pf-tags>button{font:inherit;font-size:11px;font-weight:500;cursor:pointer}
+.pf-tags>button:active{opacity:.7}
+.pf-tags>button svg{margin-right:-2px}
 .pf-tags .pf-lv{background:color-mix(in srgb,var(--c1) 16%,transparent);border:1px solid color-mix(in srgb,var(--c1) 40%,transparent);color:var(--text);font-weight:600}
 .pf-tags .pf-next{border:1px dashed var(--line);color:var(--muted)}
 .pf-tags .pf-plan{background:var(--green-bg);border:1px solid var(--green-line);color:var(--green-d)}
@@ -1754,6 +1757,7 @@ async function loadAll(session){
   S.subStatus=st.status;S.subDaysLeft=st.daysLeft;
   S.user={id:u.id,first:(p&&p.first_name)||m.first_name||'',last:(p&&p.last_name)||m.last_name||'',gender:String((p&&p.gender)||m.gender||'').toLowerCase(),dob:(p&&p.dob)||m.dob||'',email:u.email||'',plan:plan};
   S.acct=S.user;
+  S.hasPw=!u.identities||u.identities.some(i=>i.provider==='email');
   S._st={};S._fm=null;
   cloudApply(u.id,cloudRows);cloudPush();
   S.tourPending=tourShouldShow(u);S.tour=null;
@@ -4010,7 +4014,7 @@ function profileCard(){
       </div>
       <button class="pf-edit" data-act="web-profile" aria-label="Update profile" title="Update profile">${I('pencil',16)}</button>
     </div>
-    <div class="pf-tags"><span class="pf-plan${S.subStatus==='expired'?' off':''}">${plan}${days}</span></div>
+    <div class="pf-tags"><button class="pf-plan${S.subStatus==='expired'?' off':''}" data-act="sub-subscription" aria-label="Open subscription">${plan}${days}${I('chev',12)}</button></div>
     <div class="pf-stats">
       ${stat('Trades',d.n)}
       ${stat('Discipline',d.n?d.score+'%':'–')}
@@ -4027,12 +4031,14 @@ function settingsPage(){
   <h2 class="pf-h">Settings</h2>
   <div class="sec" style="margin-top:0">Appearance</div>
   <div class="seg appearance" style="margin-bottom:0">${[['auto','Auto','auto'],['light','Light','sun'],['dark','Dark','moon']].map(([k,l,ic])=>`<button class="${S.theme===k?'on':''}" data-act="theme" data-t="${k}">${I(ic,15)}<span>${l}</span></button>`).join('')}</div>
-  <div class="sec">Account</div>
+  <div class="sec">Broker</div>
   <div class="list">
-    ${li('lock','Change password','sub-password')}
-    ${li('card','Subscription','sub-subscription',subLabel())}
     ${li('refresh',`Connect with broker${S.connected?`<span class="lsub">${S.broker?bIcon(S.broker,18):'<span class="dot"></span>'}${esc(S.broker||'Broker')} Connected</span>`:''}`,'sheet')}
   </div>
+  ${S.hasPw?`<div class="sec">Security</div>
+  <div class="list">
+    ${li('lock','Change password','sub-password')}
+  </div>`:''}
   <div class="sec">App</div>
   <div class="list">
     ${instShow()?`<button class="li" data-act="install-app">${I('download',22)}<span class="grow">Install app<span class="lsub" style="color:var(--muted);font-weight:400">Open from your home screen</span></span><span class="r" style="color:var(--green-d);background:var(--green-bg);padding:5px 12px;border-radius:99px;font-weight:500">Install</span></button>`:''}
