@@ -1244,12 +1244,12 @@ html.sp-skip #splash{display:none}
 @media (prefers-reduced-motion:reduce){#splash .sp-mark svg,#splash .sp-ring,#splash .sp-bm,#splash .sp-name,#splash .sp-tag{animation:none;opacity:1}#splash .sp-ring{opacity:0}#splash .sp-ln{animation:none;stroke-dashoffset:0}}
 </style>
 <style id="pf-css">
-.pf-card{position:relative;overflow:hidden;isolation:isolate;padding:14px;border-radius:16px;color:var(--text);background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 16%,var(--surface)) 0%,var(--surface) 55%,color-mix(in srgb,var(--c1) 7%,var(--surface)) 100%);border:1px solid color-mix(in srgb,var(--c1) 30%,var(--line));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 24px -12px color-mix(in srgb,var(--c1) 55%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.pf-card{position:relative;overflow:hidden;isolation:isolate;padding:14px;border-radius:16px;color:var(--text);background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 16%,var(--surface)) 0%,var(--surface) 55%,color-mix(in srgb,var(--c1) 7%,var(--surface)) 100%);border:1px solid color-mix(in srgb,var(--c1) 30%,var(--line));box-shadow:inset 0 1px 0 rgba(255,255,255,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .pf-card::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(112deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 32%,transparent 33%,transparent 100%);pointer-events:none}
 .pf-card::after{content:"";position:absolute;z-index:-1;width:150px;height:150px;right:-50px;top:-70px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c1) 22%,transparent),transparent 70%);pointer-events:none}
-:root[data-theme=dark] .pf-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 8px 24px -12px rgba(0,0,0,.6)}
+:root[data-theme=dark] .pf-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
 :root[data-theme=dark] .pf-card::before{background:linear-gradient(112deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,.02) 32%,transparent 33%,transparent 100%)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pf-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 8px 24px -12px rgba(0,0,0,.6)}:root:not([data-theme=light]) .pf-card::before{background:linear-gradient(112deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,.02) 32%,transparent 33%,transparent 100%)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pf-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}:root:not([data-theme=light]) .pf-card::before{background:linear-gradient(112deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,.02) 32%,transparent 33%,transparent 100%)}}
 .pf-top{display:flex;align-items:center;gap:12px}
 .pf-av{width:46px;height:46px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:19px;font-weight:600;color:#fff;background:linear-gradient(145deg,var(--c1),var(--c2));border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 10px -3px color-mix(in srgb,var(--c2) 60%,transparent)}
 .pf-id{min-width:0;flex:1}
@@ -1273,9 +1273,20 @@ html.sp-skip #splash{display:none}
 .pf-stats>div:first-child{border-left:0}
 .pf-stats b{display:block;font-size:14.5px;font-weight:600;color:var(--text)}
 .pf-stats span{display:block;font-size:10px;color:var(--muted);margin-top:1px}
-.pf-card.elite{border-color:rgba(201,154,53,.6)}
-.pf-card.elite .pf-av{background:linear-gradient(145deg,#f6dc95,#c99a35);color:#1a1405}
-.pf-card.elite .pf-prog i,.pf-card.elite .pf-tags .pf-lv{background:linear-gradient(90deg,#f6dc95,#c99a35);color:#1a1405;border-color:transparent}
+.pf-card.elite{background:linear-gradient(135deg,#1c1812 0%,#080706 60%,#14110b 100%);border-color:rgba(214,170,70,.65);box-shadow:inset 0 1px 0 rgba(246,220,149,.28)}
+.pf-card.elite::before{background:linear-gradient(112deg,rgba(246,220,149,.16) 0%,rgba(246,220,149,.04) 32%,transparent 33%,transparent 100%)}
+.pf-card.elite::after{background:radial-gradient(circle,rgba(214,170,70,.25),transparent 70%)}
+.pf-card.elite .pf-id h2,.pf-card.elite .pf-stats b{color:#f1d58a}
+.pf-card.elite .pf-id p,.pf-card.elite .pf-hint,.pf-card.elite .pf-stats span{color:rgba(255,255,255,.62)}
+.pf-card.elite .pf-av{background:linear-gradient(145deg,#2a2218,#0a0907);color:#f1d58a;border:1px solid #d6aa46;box-shadow:inset 0 1px 0 rgba(246,220,149,.3),0 4px 12px -3px rgba(201,154,53,.5)}
+.pf-card.elite .pf-tags .pf-lv{background:linear-gradient(180deg,#f6dc95,#c99a35);color:#1a1405;border-color:transparent}
+.pf-card.elite .pf-tags .pf-plan{background:rgba(120,200,135,.14);border-color:rgba(120,200,135,.4);color:#9fd8a8}
+.pf-card.elite .pf-tags .pf-plan.off{background:rgba(240,110,100,.14);border-color:rgba(240,110,100,.4);color:#ff9b94}
+.pf-card.elite .pf-prog{background:rgba(255,255,255,.1)}
+.pf-card.elite .pf-prog i{background:linear-gradient(90deg,#f6dc95,#c99a35)}
+.pf-card.elite .pf-edit{background:rgba(246,220,149,.08);border-color:rgba(214,170,70,.45);color:#f1d58a}
+.pf-card.elite .pf-stats{border-top-color:rgba(214,170,70,.3)}
+.pf-card.elite .pf-stats>div{border-left-color:rgba(214,170,70,.2)}
 .pf-h{font-size:17px;font-weight:600;margin:28px 2px 14px}
 </style>
 <style id="ui-unify">
@@ -3967,11 +3978,11 @@ function traderStats(){
 }
 /* level = discipline score together with number of trades, never profit alone */
 const LEVELS=[
-  {name:'New Trader',trades:0,score:0,c1:'#6b7078',c2:'#2b2e33'},
-  {name:'Learner',trades:10,score:0,c1:'#2c4a7c',c2:'#0d1b36'},
-  {name:'Consistent',trades:10,score:60,c1:'#9b1b3c',c2:'#3d0716'},
-  {name:'Disciplined',trades:25,score:80,c1:'#b88a2e',c2:'#4e3508'},
-  {name:'Elite Disciplined',trades:50,score:90,c1:'#34302a',c2:'#050505'}
+  {name:'Bronze',trades:0,score:0,c1:'#b87333',c2:'#5a3010'},
+  {name:'Silver',trades:10,score:0,c1:'#9aa3ad',c2:'#3f464e'},
+  {name:'Gold',trades:10,score:60,c1:'#e0a526',c2:'#6b4a05'},
+  {name:'Platinum',trades:25,score:80,c1:'#5fa3c2',c2:'#1b4054'},
+  {name:'Master Trader',trades:50,score:90,c1:'#2a2620',c2:'#050505'}
 ];
 function traderLevel(d){
   let i=0;LEVELS.forEach((l,k)=>{if(d.n>=l.trades&&d.score>=l.score)i=k});
