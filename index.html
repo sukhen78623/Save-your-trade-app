@@ -3997,12 +3997,11 @@ function traderLevel(d){
 function profileCard(){
   const u=S.user,full=((u.first||'')+' '+(u.last||'')).trim()||'My account';
   const ini=esc(String(u.first||u.email||'?').charAt(0).toUpperCase());
-  const d=traderStats(),lv=traderLevel(d),loading=S.tradesLoading;
+  const d=traderStats(),loading=S.tradesLoading;
   const plan=S.subStatus==='active'?'Subscribed':S.subStatus==='trial'?'Free trial':'Plan expired';
   const days=(S.subStatus==='active'||S.subStatus==='trial')?' · '+S.subDaysLeft+' day'+(S.subDaysLeft===1?'':'s')+' left':'';
   const stat=(k,v)=>`<div><b>${loading?'…':v}</b><span>${k}</span></div>`;
-  const next=LEVELS[LEVELS.indexOf(lv.cur)+1];
-  return `<section class="pf-card${!loading&&!next?' elite':''}" style="--c1:${(loading?LEVELS[0]:lv.cur).c1};--c2:${(loading?LEVELS[0]:lv.cur).c2}">
+  return `<section class="pf-card" style="--c1:#4f8f5a;--c2:#2d6b3b">
     <div class="pf-top">
       <div class="pf-av">${ini}</div>
       <div class="pf-id">
@@ -4011,9 +4010,7 @@ function profileCard(){
       </div>
       <button class="pf-edit" data-act="web-profile" aria-label="Update profile" title="Update profile">${I('pencil',16)}</button>
     </div>
-    <div class="pf-tags"><span class="pf-lv">${I('shield',12)}${loading?'Loading':lv.cur.name}</span>${!loading&&next?`<span class="pf-next">Next: ${next.name}</span>`:''}<span class="pf-plan${S.subStatus==='expired'?' off':''}">${plan}${days}</span></div>
-    <div class="pf-prog"><i style="width:${loading?0:lv.pct}%"></i></div>
-    <div class="pf-hint">${loading?'Reading your trades…':esc(lv.hint)}</div>
+    <div class="pf-tags"><span class="pf-plan${S.subStatus==='expired'?' off':''}">${plan}${days}</span></div>
     <div class="pf-stats">
       ${stat('Trades',d.n)}
       ${stat('Discipline',d.n?d.score+'%':'–')}
