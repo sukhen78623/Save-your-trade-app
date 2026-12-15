@@ -79,8 +79,7 @@ page len=`+document.documentElement.outerHTML.length}catch{return""}}window.addE
 .sa-cr::-webkit-scrollbar{display:none}
 .sa-cr .sa-c{white-space:nowrap;border-radius:var(--pill);padding:6px 12px;font-size:12px}
 .sa-q{flex:none;padding:0 14px 4px;font-size:11px;color:var(--faint);text-align:right}
-.sa-i{display:flex;gap:8px;align-items:flex-end;padding:4px 12px 6px;flex:none}
-.sa-note{flex:none;padding:0 14px 10px;font-size:11px;color:var(--faint);text-align:center}
+.sa-i{display:flex;gap:8px;align-items:flex-end;padding:4px 12px 12px;flex:none}
 .sa-i textarea{flex:1;resize:none;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:var(--r2);padding:9px 12px;font:inherit;font-size:16px;line-height:1.35;max-height:96px;min-height:40px;outline:none}
 .sa-i textarea:focus{border-color:var(--green)}
 .sa-i button{width:40px;height:40px;border-radius:var(--r2);background:var(--btn-grad);border:1px solid var(--btn-bd);color:var(--on-green);display:grid;place-items:center;flex:none}
@@ -965,7 +964,7 @@ Email: support [at] saveyourtrade [dot] com
 const SA={uid:null,ok:false,unl:false,left:null,limit:5,open:false,full:false,msgs:[],busy:false,el:null};
 const SA_LG='<span class="sa-lg"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="@ID@" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6fc37f"/><stop offset="1" stop-color="#1f6b38"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="url(#@ID@)" stroke="#f5c451" stroke-width="1.1"/><g class="sa-whl" fill="none" stroke="#fff" stroke-linecap="round"><circle cx="16" cy="17" r="7.2" stroke-width="1.8"/><path stroke-width="1.4" d="M16 9.8v14.4M9.8 13.4l12.4 7.2M9.8 20.6l12.4-7.2"/></g><circle class="sa-hub" cx="16" cy="17" r="2.3" fill="#f5c451"/><path d="M16 3.4l1.5 2.5L16 8.4l-1.5-2.5z" fill="#f5c451"/></svg></span>';
 let saLgN=0;const saLogo=()=>SA_LG.replace(/@ID@/g,'saG'+(++saLgN));
-const SA_THINK='Saarthi is thinking\u2026';
+const SA_THINK='Saarthi is reading your trades\u2026';
 const SA_CHIPS=[['today','📊 Review Today\u2019s Trades'],['leaks','🔍 Find My Profit Leaks'],['premarket','🛡️ Pre-Market Check'],['setup','🧠 Best Setup Breakdown']];
 const SA_HI='Namaste! I\u2019m Saarthi, the AI assistant of Save Your Trade. I study your trade history and tell you what you do well, where you leak money, and how disciplined your execution is. I don\u2019t predict the market or give buy/sell calls. Ask me in English or any Indian language.';
 const saMin=s=>{const m=String(s||'').match(/(\d{1,2}):(\d{2})/);return m?(+m[1])*60+(+m[2]):null};
@@ -1048,7 +1047,6 @@ function saRoot(){
     <div class="sa-m"></div><div class="sa-cr" hidden></div><div class="sa-q"></div>
     <div class="sa-i"><textarea rows="1" maxlength="300" placeholder="Ask in English or any Indian language" aria-label="Message Saarthi"></textarea>
       <button type="button" data-sa="send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></div>
-    <div class="sa-note">AI can make mistakes.</div>
   </section>`;
   document.body.appendChild(r);SA.el=r;
   const ta=r.querySelector('textarea');
