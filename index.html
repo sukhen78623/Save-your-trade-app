@@ -65,7 +65,7 @@ page len=`+document.documentElement.outerHTML.length}catch{return""}}window.addE
 .sa-b{max-width:88%;padding:9px 12px;border-radius:var(--r3);font-size:14px;line-height:1.45;word-wrap:break-word;overflow-wrap:anywhere}
 .sa-b.a{align-self:flex-start;background:var(--surface2);border:1px solid var(--line);color:var(--text)}
 .sa-b.u{align-self:flex-end;background:var(--green-bg);border:1px solid var(--green-line);color:var(--text)}
-.sa-b ul{margin:0;padding-left:18px}.sa-b li{margin:2px 0}.sa-b p{margin:0}
+.sa-b ul,.sa-b ol{margin:0;padding-left:20px}.sa-b li{margin:2px 0}.sa-b p{margin:0}
 .sa-b.err{border-color:var(--red-line);background:var(--red-bg)}
 .sa-ty{display:inline-flex;gap:4px;padding:4px 0}
 .sa-ty i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:saTy 1s infinite}
@@ -1055,13 +1055,22 @@ const saSeenKey=()=>'sy-saarthi-seen-'+(S.user?S.user.id:'x');
 function saReady(){try{return saTrades(0).length>0&&safeStorage.getItem(saSeenKey())!==saSig()}catch(e){return false}}
 
 function saFmt(t){
-  const lines=String(t).split('\n'),out=[];let ul=false;
-  lines.forEach(l=>{
-    const m=l.match(/^\s*[-•*]\s+(.*)$/),x=esc(m?m[1]:l).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
-    if(m){if(!ul){out.push('<ul>');ul=true}out.push('<li>'+x+'</li>')}
-    else{if(ul){out.push('</ul>');ul=false}if(l.trim())out.push('<p>'+x+'</p>')}
+  const out=[];let k='';
+  String(t).split('\n').forEach(l=>{
+    const b=l.match(/^\s*[-\u2022*]\s+(.*)$/),d=l.match(/^\s*\d+[.)]\s+(.*)$/),m=b||d,tag=b?'ul':d?'ol':'';
+    const x=esc(m?m[1]:l).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+    if(k&&k!==tag){out.push('</'+k+'>');k=''}
+    if(tag){if(!k){out.push('<'+tag+'>');k=tag}out.push('<li>'+x+'</li>')}
+    else if(l.trim())out.push('<p>'+x+'</p>');
   });
-  if(ul)out.push('</ul>');return out.join('');
+  if(k)out.push('</'+k+'>');return out.join('');
+}
+function saMkt(){
+  try{
+    const t=mktIST(new Date()).date,n=mktIST(new Date(Date.now()+864e5)).date;
+    const wd=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'});
+    return {holidays:Object.keys(MKT_HOL).filter(d=>d>=t).sort().slice(0,4).map(d=>d+' '+wd(d)+' '+MKT_HOL[d].name),tomorrow_holiday:MKT_HOL[n]?MKT_HOL[n].name:''};
+  }catch(e){return {}}
 }
 function saRoot(){
   if(SA.el)return SA.el;
@@ -1149,7 +1158,7 @@ async function saAsk(kind,label,question){
   SA.busy=true;SA.msgs.push({role:'a',text:'',loading:true});saView();
   const done=()=>{SA.busy=false;SA.msgs=SA.msgs.filter(x=>!x.loading)};
   try{
-    const {data,error}=await sb.functions.invoke('saarthi',{body:{action:'ask',kind,question:question||'',payload:prep.payload,history:kind==='chat'?hist:[]}});
+    const {data,error}=await sb.functions.invoke('saarthi',{body:{action:'ask',kind,question:question||'',market:saMkt(),payload:prep.payload,history:kind==='chat'?hist:[]}});
     if(error){const x=await misErrInfo(error);const e=new Error(x.m==='Could not reach AI'?'I couldn\u2019t reach my notes just now. Try again in a moment.':x.m);e.code=x.c;throw e}
     if(data&&data.error)throw new Error(data.error);
     if(!data||!data.text)throw new Error('I had nothing useful to say. Try again.');
