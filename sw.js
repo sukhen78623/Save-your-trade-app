@@ -1,9 +1,9 @@
 /* Save Your Trade service worker.
    - Pages: network-first, so a new deploy shows up immediately.
    - No internet: shows the offline.html screen instead of a browser error.
-   - 'check' message: the app asks if a newer version was deployed; if so we tell it to show "Refresh".
+   - 'check' message: the app asks for the current version fingerprint; the app compares it with the one it saw when it opened and shows "Refresh" only if it changed.
    Other sites (Supabase, Google, fonts) are never touched. */
-const CACHE = 'syt-shell-v2';
+const CACHE = 'syt-shell-v3';
 const OFFLINE = '/offline.html';
 
 self.addEventListener('install', (e) => {
@@ -53,19 +53,15 @@ self.addEventListener('fetch', (e) => {
 
 self.addEventListener('message', (e) => {
   if (!e.data || e.data.type !== 'check') return;
+  const client = e.source;
   e.waitUntil((async () => {
     try {
-      const key = self.location.origin + '/';
       const res = await fetch('/', { cache: 'no-store' });
       if (!res.ok || res.type !== 'basic') return;
-      const fresh = await res.clone().text();
-      const c = await caches.open(CACHE);
-      const prev = await c.match(key);
-      const old = prev ? await prev.text() : null;
-      await c.put(key, res);
-      if (old !== null && old !== fresh) {
-        for (const cl of await self.clients.matchAll({ type: 'window' })) cl.postMessage({ type: 'update-available' });
-      }
+      const buf = await res.arrayBuffer();
+      const dig = await crypto.subtle.digest('SHA-1', buf);
+      const v = Array.from(new Uint8Array(dig)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      if (client) client.postMessage({ type: 'version', v });
     } catch (err) {}
   })());
 });
