@@ -975,6 +975,7 @@ const saMin=s=>{const m=String(s||'').match(/(\d{1,2}):(\d{2})/);return m?(+m[1]
 const saHM=m=>m==null?'':String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const saR2=v=>Math.round(v*100)/100;
 function saTrades(days){const from=addD(today(),-days);return realT().filter(t=>t.date>=from).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))}
+function saPaperT(days){const from=addD(today(),-days);return S.trades.filter(t=>isPaper(t)&&t.date>=from).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))}
 function saRow(t){
   const e=effFlags(t),dir=t.side==='buy'?1:-1,ent=+t.entry,a=saMin(t.time),b=saMin(t.exitTime),tags=[];
   if(e.ruleBreak)tags.push('rule_break');if(e.overTrading)tags.push('overtrading');if(e.revenge)tags.push('revenge');if(e.anticipation)tags.push('anticipation');
@@ -1000,14 +1001,14 @@ function saRules(){
 /* Returns {local:'text'} when no AI call is needed (zero quota, zero cost), else {payload}. */
 function saPrepare(kind){
   if(kind==='today'){
-    const L=saTrades(0);
-    if(!L.length)return {local:'No trades logged today yet. Log or sync one and I\u2019ll audit it.'};
-    return {payload:{trades:L.slice(-40).map(saRow),day_discipline_score:todayDiscData().score}};
+    const L=saTrades(0),P=saPaperT(0);
+    if(!L.length&&!P.length)return {local:'No trades logged today yet. Log or sync one and I\u2019ll audit it.'};
+    return {payload:{trades:L.slice(-40).map(saRow),paper_trades:P.slice(-25).map(saRow),day_discipline_score:todayDiscData().score}};
   }
   if(kind==='leaks'){
-    const L=saTrades(30);
-    if(L.length<5)return {local:'I need at least 5 trades from the last 30 days to spot a real leak. You have '+L.length+'. Keep logging.'};
-    return {payload:{trades:L.slice(-80).map(saRow)}};
+    const L=saTrades(30),P=saPaperT(30);
+    if(L.length<5&&P.length<5)return {local:'I need at least 5 trades from the last 30 days to spot a real leak. You have '+L.length+'. Keep logging.'};
+    return {payload:{trades:L.slice(-80).map(saRow),paper_trades:P.slice(-40).map(saRow)}};
   }
   if(kind==='premarket'){
     const rules=saRules(),has=Object.values(rules).some(v=>v!=null);
@@ -1017,11 +1018,11 @@ function saPrepare(kind){
     return {payload:{rules,last_session_days_ago:last?dd(last,today()):null,last_session_trades:L.slice(-20).map(saRow)}};
   }
   if(kind==='setup'){
-    const L=saTrades(90);
-    if(!L.length)return {local:'No trades in the last 90 days yet. Tag your setups on each trade and I\u2019ll rank them.'};
-    return {payload:{setups:saSetups(L)}};
+    const L=saTrades(90),P=saPaperT(90);
+    if(!L.length&&!P.length)return {local:'No trades in the last 90 days yet. Tag your setups on each trade and I\u2019ll rank them.'};
+    return {payload:{setups:saSetups(L),paper_setups:saSetups(P)}};
   }
-  return {payload:{rules:saRules(),recent_trades:saTrades(15).slice(-40).map(saRow)}};
+  return {payload:{rules:saRules(),recent_trades:saTrades(15).slice(-40).map(saRow),paper_trades:saPaperT(15).slice(-25).map(saRow)}};
 }
 /* Cache: same kind + same data (+ same day for non-today kinds) = reuse the answer, no AI call, no quota. */
 const saCKey=()=>'sy-saarthi-cache-'+(S.user?S.user.id:'x');
